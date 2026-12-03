@@ -4,7 +4,8 @@
   --bone: #d9cfb8;
   --dim: #8f866f;
   --blood: #8a2a22;
-  --moss: #3d4a3a;
+  --moss: #2c3a2a;
+  --green: #7fae6a;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--ink); color: var(--bone); }
@@ -15,12 +16,15 @@ body { font-family: Georgia, "Times New Roman", serif; -webkit-tap-highlight-col
 }
 #hud { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 13px; color: var(--dim); }
 #sanity-bar { flex: 1; height: 4px; background: var(--moss); }
-#sanity-fill { height: 100%; width: 100%; background: var(--bone); transition: width .6s ease; }
+#sanity-fill { height: 100%; width: 100%; background: var(--green); transition: width .6s ease; }
 #sanity-num { min-width: 2.2em; text-align: right; }
-#stage { flex: 1; }
+#stage { flex: 1; background-size: cover; background-position: center; image-rendering: pixelated; }
 #dialog { background: var(--panel); border-top: 2px solid var(--blood); padding: 14px 16px 18px; }
 #speaker { font-style: italic; color: var(--dim); margin-bottom: 6px; min-height: 1.2em; }
-#text { white-space: pre-line; font-size: 18px; line-height: 1.55; max-width: 62ch; margin-bottom: 14px; }
+#dialog-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+#avatar { width: 72px; height: 72px; flex: none; image-rendering: pixelated; border: 1px solid var(--dim); background: var(--ink); }
+#dialog-body { flex: 1; min-width: 0; }
+#text { white-space: pre-line; font-size: 18px; line-height: 1.55; max-width: 62ch; }
 #choices { display: flex; flex-direction: column; gap: 8px; }
 #choices button {
   font: inherit; font-size: 16px; text-align: left; color: var(--bone); background: var(--ink);
