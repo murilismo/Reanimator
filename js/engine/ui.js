@@ -23,8 +23,39 @@ export function setBackground(name) {
   $('stage').style.backgroundImage = name ? 'url(assets/img/bg_' + name + '.png)' : 'none';
 }
 
+// Retrato do NPC sobre o fundo, escolhido pelo nome de quem fala.
+// Para incluir outro personagem, acrescente a linha aqui e suba assets/img/avatar_<chave>.png
+const NPCS = {
+  'Herbert West': 'west',
+  'Dr. Halsey': 'halsey',
+};
+let npcImg = null;
+let npcKey = null;
+function setNpc(speaker) {
+  const key = NPCS[speaker] || null;
+  if (key === npcKey) return;
+  npcKey = key;
+  if (!npcImg) {
+    const stage = $('stage');
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    npcImg = document.createElement('img');
+    npcImg.alt = '';
+    npcImg.hidden = true;
+    npcImg.style.cssText =
+      'position:absolute;left:50%;bottom:0;transform:translateX(-50%);' +
+      'height:80%;max-width:70%;object-fit:contain;image-rendering:pixelated;pointer-events:none;';
+    stage.appendChild(npcImg);
+  }
+  if (!key) { npcImg.hidden = true; return; }
+  npcImg.hidden = true;
+  npcImg.onload = () => { npcImg.hidden = false; };
+  npcImg.onerror = () => { npcImg.hidden = true; };
+  npcImg.src = 'assets/img/avatar_' + key + '.png';
+}
+
 // choices: [{ text, ... }]. onPick recebe a escolha clicada.
 export function render({ speaker, text }, choices, onPick) {
+  setNpc(speaker);
   $('speaker').textContent = speaker || '';
   $('text').textContent = text;
   const box = $('choices');
