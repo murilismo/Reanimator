@@ -14,21 +14,32 @@ const FILES = {
 };
 const VOL = {
   trilha: 0.35,
-  grilos: 0.25,
+  grilos: 0.6,
   click: 0.5,
   digging: 0.8,
   gritos: 0.9,
-  karma: 0.8,
-  sanidade: 0.8,
+  karma: 1,
+  sanidade: 1,
   soro: 0.8,
 };
 
+// Sons que NÃO são cortados na troca de cena.
+const KEEP = new Set(['click']);
+// Sons que abaixam a trilha por um instante, para se destacarem.
+const DUCK = new Set(['karma', 'sanidade', 'gritos']);
+const DUCK_LEVEL = 0.25; // a trilha vai a 25% do volume normal
+const DUCK_MS = 2000;    // tempo que a trilha fica baixa
+
 let unlocked = false;
 let music = null;
+let musicFade = null;
+let duckTimer = null;
 let amb = null;
 let ambName = null;
 let ambWanted = null;
 let overlay = null;
+let gen = 0;            // muda a cada corte de efeitos; cancela repetições pendentes
+const active = new Set(); // efeitos de cena tocando agora
 
 function make(name, loop) {
   const a = new Audio(BASE + FILES[name]);
@@ -42,27 +53,74 @@ function play(a) {
   if (p && p.catch) p.catch(() => {});
 }
 
+// Muda o volume de a até "to" em ms. Devolve o id do intervalo.
+function fade(a, to, ms, done) {
+  if (!ms) { a.volume = to; if (done) done(); return null; }
+  const from = a.volume;
+  const t0 = performance.now();
+  const id = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    a.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+    if (k >= 1) { clearInterval(id); if (done) done(); }
+  }, 40);
+  return id;
+}
+
+function fadeMusic(to, ms) {
+  if (!music) return;
+  clearInterval(musicFade);
+  musicFade = fade(music, to, ms);
+}
+
+function duck() {
+  if (!music) return;
+  fadeMusic(VOL.trilha * DUCK_LEVEL, 150);
+  clearTimeout(duckTimer);
+  duckTimer = setTimeout(() => fadeMusic(VOL.trilha, 1200), DUCK_MS);
+}
+
 // spec: 'nome' ou { name, times, gap } (gap em ms entre uma repetição e outra)
 export function sfx(spec) {
-  if (!unlocked || !spec || !FILES[typeof spec === 'string' ? spec : spec.name]) return;
+  if (!unlocked || !spec) return;
   const { name, times = 1, gap = 0 } = typeof spec === 'string' ? { name: spec } : spec;
+  if (!FILES[name]) return;
+  if (DUCK.has(name)) duck();
+  const myGen = gen;
   let n = 0;
   const next = () => {
-    if (n++ >= times) return;
+    if (myGen !== gen || n++ >= times) return;
     const a = make(name, false);
-    a.addEventListener('ended', () => setTimeout(next, gap), { once: true });
+    if (!KEEP.has(name)) active.add(a);
+    a.addEventListener('ended', () => { active.delete(a); setTimeout(next, gap); }, { once: true });
     play(a);
   };
   next();
 }
 
+// Corta com fade os efeitos da cena que está saindo e cancela repetições pendentes.
+export function stopSfx(ms = 300) {
+  gen++;
+  for (const a of active) {
+    if (!ms) a.pause();
+    else fade(a, 0, ms, () => a.pause());
+  }
+  active.clear();
+}
+
 function applyAmbience() {
   if (ambWanted === ambName) return;
-  if (amb) { amb.pause(); amb = null; }
+  if (amb) {
+    const old = amb;
+    fade(old, 0, 800, () => old.pause());
+    amb = null;
+  }
   ambName = ambWanted;
   if (ambName && FILES[ambName]) {
     amb = make(ambName, true);
+    const target = amb.volume;
+    amb.volume = 0;
     play(amb);
+    fade(amb, target, 1500);
   }
 }
 
@@ -75,7 +133,9 @@ export function ambience(name) {
 function unlock() {
   unlocked = true;
   music = make('trilha', true);
+  music.volume = 0;
   play(music);
+  fadeMusic(VOL.trilha, 2500);
   applyAmbience();
   if (overlay) { overlay.remove(); overlay = null; }
 }
