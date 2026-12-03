@@ -1,8 +1,16 @@
 // Capítulo 1, "From the Dark". TEXTO PROVISÓRIO: serve para testar o motor.
-// Cena: { speaker, text (string ou função de state), choices[], next, label, effects }
+// Cena: { bg (string ou função de state), speaker, text (string ou função de state), choices[], next, label, effects }
 // Escolha: { text, next, effects: {sanity, karma}, set: {campo: valor}, if: state => bool }
 
 const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
+
+// Notícia do incêndio, uma por laboratório (texto provisório).
+const noticia = {
+  chapman: 'A velha casa da fazenda Chapman queimou durante a noite. Os vizinhos viram o clarão, mas ninguém chegou a tempo.',
+  aylesbury: 'O celeiro abandonado da estrada de Aylesbury foi consumido pelo fogo. A vigília dos bombeiros durou até o amanhecer.',
+  armazem: 'O armazém desativado à beira do Miskatonic pegou fogo na madrugada. As chamas se refletiam no rio.',
+};
+const jornalDoIncendio = (s) => noticia[s.labKey] + ' Encontraram também sinais de uma cova aberta no cemitério.';
 
 export const scenes = {
   start: {
@@ -36,10 +44,9 @@ export const scenes = {
   },
   lab: {
     bg: 'estrada_noite',
-    text: 'Vocês precisam de um lugar discreto. Onde montar o laboratório?',
+    text: 'Vocês precisam de um lugar discreto. A estrada segue para o lado de Meadow Hill, onde fica a velha fazenda Chapman. Onde montar o laboratório?',
     choices: [
       { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman', labKey: 'chapman' }, next: 'obit' },
-      { text: 'Meadow Hill', set: { lab: 'Meadow Hill', labKey: 'meadow' }, next: 'obit' },
       { text: 'Celeiro abandonado na estrada de Aylesbury', set: { lab: 'o celeiro da estrada de Aylesbury', labKey: 'aylesbury' }, next: 'obit' },
       { text: 'Armazém desativado à beira do Miskatonic', set: { lab: 'o armazém à beira do Miskatonic', labKey: 'armazem' }, next: 'obit' },
     ],
@@ -78,13 +85,13 @@ export const scenes = {
     ],
   },
   fugir: {
-    bg: 'incendio_noite',
-    text: (s) => 'Você escapa. Na manhã seguinte, o jornal noticia um incêndio em ' + s.lab + ' e a tentativa de abrir uma cova no cemitério.\n\n(Fim do Cap. 1. O Cap. 2 ainda não existe.)',
+    bg: (s) => 'incendio_' + s.labKey,
+    text: (s) => 'Você escapa. Atrás de você, ' + s.lab + ' arde na noite.\n\nNa manhã seguinte, o jornal conta: ' + jornalDoIncendio(s) + '\n\n(Fim do Cap. 1. O Cap. 2 ainda não existe.)',
     choices: [{ text: 'Recomeçar', next: '@restart' }],
   },
   morte: {
-    bg: 'jornal_incendio',
-    text: (s) => 'Você se aproxima. O jornal da manhã noticia um incêndio em ' + s.lab + ' e a tentativa de abrir uma cova no cemitério.\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
+    bg: (s) => 'jornal_incendio_' + s.labKey,
+    text: (s) => 'Você se aproxima. O jornal da manhã conta: ' + jornalDoIncendio(s) + '\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
     choices: [{ text: 'Voltar ao início', next: '@restart' }],
   },
 };
