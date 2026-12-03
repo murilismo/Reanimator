@@ -4,13 +4,12 @@
 
 const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 
-// Notícia do incêndio, uma por laboratório (texto provisório).
-const noticia = {
-  chapman: 'A velha casa da fazenda Chapman queimou durante a noite. Os vizinhos viram o clarão, mas ninguém chegou a tempo.',
-  aylesbury: 'O celeiro abandonado da estrada de Aylesbury foi consumido pelo fogo. A vigília dos bombeiros durou até o amanhecer.',
-  armazem: 'O armazém desativado à beira do Miskatonic pegou fogo na madrugada. As chamas se refletiam no rio.',
-};
-const jornalDoIncendio = (s) => noticia[s.labKey] + ' Encontraram também sinais de uma cova aberta no cemitério.';
+// RASCUNHO PARA A ABERTURA DO CAP. 2 (só quem fugiu vê o jornal).
+// Fundo: (s) => 'jornal_incendio_' + s.labKey
+// chapman:   'A velha casa da fazenda Chapman queimou durante a noite. Os vizinhos viram o clarão, mas ninguém chegou a tempo.'
+// aylesbury: 'O celeiro abandonado da estrada de Aylesbury foi consumido pelo fogo. A vigília dos bombeiros durou até o amanhecer.'
+// armazem:   'O armazém desativado à beira do Miskatonic pegou fogo na madrugada. As chamas se refletiam no rio.'
+// Em todos: 'Encontraram também sinais de uma cova aberta no cemitério.'
 
 export const scenes = {
   start: {
@@ -86,12 +85,12 @@ export const scenes = {
   },
   fugir: {
     bg: (s) => 'incendio_' + s.labKey,
-    text: (s) => 'Você escapa. Atrás de você, ' + s.lab + ' arde na noite.\n\nNa manhã seguinte, o jornal conta: ' + jornalDoIncendio(s) + '\n\n(Fim do Cap. 1. O Cap. 2 ainda não existe.)',
+    text: (s) => 'Você escapa. Atrás de você, ' + s.lab + ' arde na noite. Você não olha para trás.\n\n(Fim do Cap. 1. O Cap. 2 ainda não existe.)',
     choices: [{ text: 'Recomeçar', next: '@restart' }],
   },
   morte: {
-    bg: (s) => 'jornal_incendio_' + s.labKey,
-    text: (s) => 'Você se aproxima. O jornal da manhã conta: ' + jornalDoIncendio(s) + '\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
+    bg: (s) => 'incendio_' + s.labKey,
+    text: (s) => 'Você se aproxima. Os berros cessam, e as chamas tomam ' + s.lab + '. Você não sai.\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
     choices: [{ text: 'Voltar ao início', next: '@restart' }],
   },
 };
