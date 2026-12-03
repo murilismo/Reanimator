@@ -1,11 +1,12 @@
 // Estado do jogo. Karma é oculto (sem UI). Outros campos entram nas próximas etapas.
-export const state = { char: null, sanity: 100, karma: 0, lab: '' };
+export const state = { char: null, sanity: 100, karma: 0, lab: '', labKey: '' };
 
 export function reset() {
   state.char = null;
   state.sanity = 100;
   state.karma = 0;
   state.lab = '';
+  state.labKey = '';
 }
 
 export function apply(fx) {
