@@ -6,6 +6,7 @@ const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 
 export const scenes = {
   start: {
+    bg: 'sala_miskatonic',
     text: 'Arkham, 1905. Universidade Miskatonic. Quem é você?',
     choices: [
       { text: 'Keith Gardens', set: { char: 'keith' }, next: 'abertura' },
@@ -14,6 +15,7 @@ export const scenes = {
     ],
   },
   abertura: {
+    bg: 'sala_miskatonic',
     speaker: 'Herbert West',
     text: porPersonagem('"A vida é um processo químico e físico. A alma é um mito. Se o corpo não apodreceu, ele pode voltar."', {
       keith: '(Você o observa um segundo a mais do que deveria.)',
@@ -23,6 +25,7 @@ export const scenes = {
     next: 'halsey',
   },
   halsey: {
+    bg: 'sala_miskatonic',
     speaker: 'Dr. Halsey',
     text: 'Seus experimentos estão suspensos, West. Sem discussão.',
     choices: [
@@ -32,15 +35,17 @@ export const scenes = {
     ],
   },
   lab: {
+    bg: 'estrada_noite',
     text: 'Vocês precisam de um lugar discreto. Onde montar o laboratório?',
     choices: [
-      { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman' }, next: 'obit' },
-      { text: 'Meadow Hill', set: { lab: 'Meadow Hill' }, next: 'obit' },
-      { text: 'Celeiro abandonado na estrada de Aylesbury', set: { lab: 'o celeiro da estrada de Aylesbury' }, next: 'obit' },
-      { text: 'Armazém desativado à beira do Miskatonic', set: { lab: 'o armazém à beira do Miskatonic' }, next: 'obit' },
+      { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman', labKey: 'chapman' }, next: 'obit' },
+      { text: 'Meadow Hill', set: { lab: 'Meadow Hill', labKey: 'meadow' }, next: 'obit' },
+      { text: 'Celeiro abandonado na estrada de Aylesbury', set: { lab: 'o celeiro da estrada de Aylesbury', labKey: 'aylesbury' }, next: 'obit' },
+      { text: 'Armazém desativado à beira do Miskatonic', set: { lab: 'o armazém à beira do Miskatonic', labKey: 'armazem' }, next: 'obit' },
     ],
   },
   obit: {
+    bg: 'jornal_obituario',
     text: 'No obituário, West procura um corpo fresco. Quem vocês escolhem?',
     choices: [
       { text: 'Um jovem sem família.', effects: { karma: -1 }, next: 'espec1' },
@@ -49,11 +54,13 @@ export const scenes = {
     ],
   },
   espec1: {
+    bg: 'cemiterio_noite',
     text: 'Vocês cavam, carregam o corpo e aplicam o primeiro soro. Nada acontece. O silêncio pesa.',
     effects: { sanity: -15 },
     next: 'soro',
   },
   soro: {
+    bg: (s) => 'lab_' + s.labKey,
     speaker: 'Herbert West',
     text: 'Preparei um segundo soro. Qual concentração?',
     choices: [
@@ -63,6 +70,7 @@ export const scenes = {
     ],
   },
   despertar: {
+    bg: (s) => 'lab_' + s.labKey,
     text: 'Antes do fim, o corpo desperta com berros guturais que não parecem humanos.',
     choices: [
       { text: 'Fugir.', effects: { sanity: 5 }, next: 'fugir' },
@@ -70,10 +78,12 @@ export const scenes = {
     ],
   },
   fugir: {
+    bg: 'incendio_noite',
     text: (s) => 'Você escapa. Na manhã seguinte, o jornal noticia um incêndio em ' + s.lab + ' e a tentativa de abrir uma cova no cemitério.\n\n(Fim do Cap. 1. O Cap. 2 ainda não existe.)',
     choices: [{ text: 'Recomeçar', next: '@restart' }],
   },
   morte: {
+    bg: 'jornal_incendio',
     text: (s) => 'Você se aproxima. O jornal da manhã noticia um incêndio em ' + s.lab + ' e a tentativa de abrir uma cova no cemitério.\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
     choices: [{ text: 'Voltar ao início', next: '@restart' }],
   },
