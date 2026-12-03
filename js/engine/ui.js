@@ -29,8 +29,10 @@ const NPCS = {
   'Herbert West': 'west',
   'Dr. Halsey': 'halsey',
 };
+const FADE_MS = 400; // duração do fade do retrato (em ms)
 let npcImg = null;
 let npcKey = null;
+let npcTimer = null;
 function setNpc(speaker) {
   const key = NPCS[speaker] || null;
   if (key === npcKey) return;
@@ -40,17 +42,24 @@ function setNpc(speaker) {
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
     npcImg = document.createElement('img');
     npcImg.alt = '';
-    npcImg.hidden = true;
     npcImg.style.cssText =
       'position:absolute;left:50%;bottom:0;transform:translateX(-50%);' +
-      'height:80%;max-width:70%;object-fit:contain;image-rendering:pixelated;pointer-events:none;';
+      'height:80%;max-width:70%;object-fit:contain;image-rendering:pixelated;pointer-events:none;' +
+      'opacity:0;transition:opacity ' + FADE_MS + 'ms ease;';
     stage.appendChild(npcImg);
   }
-  if (!key) { npcImg.hidden = true; return; }
-  npcImg.hidden = true;
-  npcImg.onload = () => { npcImg.hidden = false; };
-  npcImg.onerror = () => { npcImg.hidden = true; };
-  npcImg.src = 'assets/img/avatar_' + key + '.png';
+  clearTimeout(npcTimer);
+  npcImg.style.opacity = '0'; // some com fade
+  if (!key) return;
+  // espera o fade de saída terminar antes de trocar a imagem e fazer o fade de entrada
+  npcTimer = setTimeout(() => {
+    const show = () => { npcImg.style.opacity = '1'; };
+    npcImg.onload = show;
+    npcImg.onerror = () => { npcImg.style.opacity = '0'; };
+    const src = 'assets/img/avatar_' + key + '.png';
+    if (!npcImg.src.endsWith(src)) npcImg.src = src;
+    if (npcImg.complete && npcImg.naturalWidth) show();
+  }, FADE_MS);
 }
 
 // choices: [{ text, ... }]. onPick recebe a escolha clicada.
