@@ -23,6 +23,30 @@ export function setBackground(name) {
   $('stage').style.backgroundImage = name ? 'url(assets/img/bg_' + name + '.png)' : 'none';
 }
 
+// Transição entre cenas: escurece, troca o conteúdo no escuro e clareia.
+export const T_OUT = 450; // ms para escurecer
+export const T_IN = 700;  // ms para clarear
+let veil = null;
+export function transition(swap) {
+  if (!veil) {
+    veil = document.createElement('div');
+    veil.style.cssText =
+      'position:fixed;inset:0;z-index:5000;background:#14110f;opacity:0;pointer-events:none;';
+    document.body.appendChild(veil);
+  }
+  veil.style.pointerEvents = 'auto'; // bloqueia toques durante o escurecimento
+  veil.style.transition = 'opacity ' + T_OUT + 'ms ease';
+  veil.style.opacity = '1';
+  setTimeout(() => {
+    swap();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      veil.style.transition = 'opacity ' + T_IN + 'ms ease';
+      veil.style.opacity = '0';
+      veil.style.pointerEvents = 'none';
+    }));
+  }, T_OUT);
+}
+
 // Retrato do NPC sobre o fundo, escolhido pelo nome de quem fala.
 // Para incluir outro personagem, acrescente a linha aqui e suba assets/img/avatar_<chave>.png
 const NPCS = {
