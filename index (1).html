@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14110f">
+  <title>Reanimator</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game">
+    <div id="hud" aria-label="Sanidade">
+      <span id="sanity-label">Sanidade</span>
+      <div id="sanity-bar"><div id="sanity-fill"></div></div>
+      <span id="sanity-num">100</span>
+    </div>
+    <div id="stage"></div>
+    <div id="dialog">
+      <div id="dialog-row">
+        <img id="avatar" alt="" hidden>
+        <div id="dialog-body">
+          <div id="speaker"></div>
+          <div id="text"></div>
+        </div>
+      </div>
+      <div id="choices"></div>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
