@@ -1,6 +1,7 @@
 // Capítulo 1, "From the Dark". TEXTO PROVISÓRIO: serve para testar o motor.
 // Cena: { bg (string ou função de state), speaker, text (string ou função de state), choices[], next, label, effects }
 // Escolha: { text, next, effects: {sanity, karma}, set: {campo: valor}, if: state => bool }
+// Som: ambience: 'grilos' (liga), null (desliga), ausente (mantém); sfx: 'nome' ou { name, times, gap }
 
 const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 
@@ -43,6 +44,7 @@ export const scenes = {
   },
   lab: {
     bg: 'estrada_noite',
+    ambience: 'grilos',
     text: 'Vocês precisam de um lugar discreto. A estrada segue para o lado de Meadow Hill, onde fica a velha fazenda Chapman. Onde montar o laboratório?',
     choices: [
       { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman', labKey: 'chapman' }, next: 'obit' },
@@ -54,10 +56,16 @@ export const scenes = {
     bg: 'jornal_obituario',
     text: 'No obituário, West procura um corpo fresco. Quem vocês escolhem?',
     choices: [
-      { text: 'Um jovem sem família.', effects: { karma: -1 }, next: 'espec1' },
-      { text: 'Um idoso com velório movimentado.', effects: { karma: -1 }, next: 'espec1' },
-      { text: 'O cemitério de indigentes.', effects: { karma: -1 }, next: 'espec1' },
+      { text: 'Um jovem sem família.', effects: { karma: -1 }, next: 'escavacao' },
+      { text: 'Um idoso com velório movimentado.', effects: { karma: -1 }, next: 'escavacao' },
+      { text: 'O cemitério de indigentes.', effects: { karma: -1 }, next: 'escavacao' },
     ],
+  },
+  escavacao: {
+    bg: null,
+    text: 'A pá corta a terra úmida. Uma vez. Outra. Mais uma.',
+    sfx: { name: 'digging', times: 3, gap: 400 },
+    next: 'espec1',
   },
   espec1: {
     bg: 'cemiterio_noite',
@@ -67,6 +75,8 @@ export const scenes = {
   },
   soro: {
     bg: (s) => 'lab_' + s.labKey,
+    ambience: null,
+    sfx: 'soro',
     speaker: 'Herbert West',
     text: 'Preparei um segundo soro. Qual concentração?',
     choices: [
@@ -77,6 +87,7 @@ export const scenes = {
   },
   despertar: {
     bg: (s) => 'lab_' + s.labKey,
+    sfx: 'gritos',
     text: 'Antes do fim, o corpo desperta com berros guturais que não parecem humanos.',
     choices: [
       { text: 'Fugir.', effects: { sanity: 5 }, next: 'fugir' },
@@ -85,11 +96,13 @@ export const scenes = {
   },
   fugir: {
     bg: (s) => 'incendio_' + s.labKey,
+    ambience: null,
     text: (s) => 'Você escapa. Atrás de você, ' + s.lab + ' arde na noite. Você não olha para trás.\n\n(Fim do Cap. 1. O Cap. 2 ainda não existe.)',
     choices: [{ text: 'Recomeçar', next: '@restart' }],
   },
   morte: {
     bg: (s) => 'incendio_' + s.labKey,
+    ambience: null,
     text: (s) => 'Você se aproxima. Os berros cessam, e as chamas tomam ' + s.lab + '. Você não sai.\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
     choices: [{ text: 'Voltar ao início', next: '@restart' }],
   },
