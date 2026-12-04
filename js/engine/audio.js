@@ -11,6 +11,7 @@ const FILES = {
   karma: 'karma.mp3',
   sanidade: 'sanidade.mp3',
   soro: 'soro.mp3',
+  fire: 'fire.mp3',
 };
 const VOL = {
   trilha: 0.35,
@@ -21,6 +22,7 @@ const VOL = {
   karma: 1,
   sanidade: 1,
   soro: 0.8,
+  fire: 0.8,
 };
 
 // Sons que NÃO são cortados na troca de cena.
@@ -33,6 +35,7 @@ const DUCK_MS = 2000;    // tempo que a trilha fica baixa
 let unlocked = false;
 let music = null;
 let musicFade = null;
+let musicOn = true;
 let duckTimer = null;
 let amb = null;
 let ambName = null;
@@ -73,10 +76,10 @@ function fadeMusic(to, ms) {
 }
 
 function duck() {
-  if (!music) return;
+  if (!music || !musicOn) return;
   fadeMusic(VOL.trilha * DUCK_LEVEL, 150);
   clearTimeout(duckTimer);
-  duckTimer = setTimeout(() => fadeMusic(VOL.trilha, 1200), DUCK_MS);
+  duckTimer = setTimeout(() => { if (musicOn) fadeMusic(VOL.trilha, 1200); }, DUCK_MS);
 }
 
 // spec: 'nome' ou { name, times, gap } (gap em ms entre uma repetição e outra)
@@ -95,6 +98,13 @@ export function sfx(spec) {
     play(a);
   };
   next();
+}
+
+// Liga ou desliga a trilha com fade (desligada, nada a traz de volta até music(true)).
+export function setMusic(on) {
+  musicOn = on;
+  clearTimeout(duckTimer);
+  fadeMusic(on ? VOL.trilha : 0, on ? 2500 : 1500);
 }
 
 // Corta com fade os efeitos da cena que está saindo e cancela repetições pendentes.
