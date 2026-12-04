@@ -1,6 +1,8 @@
 // Telas especiais: narração sobre preto e seleção de personagem. Injeta o próprio CSS.
 const CHAR_MS = 32;    // ms por caractere (velocidade da "máquina de escrever")
 const LINE_PAUSE = 500; // pausa ao fim de cada linha
+const KEY_VOL = 0.5;    // volume da tecla (0 a 1)
+const KEY_EVERY = 1;    // 1 = uma tecla por letra; 2 = a cada duas letras, etc.
 
 const st = document.createElement('style');
 st.textContent = `
@@ -23,6 +25,21 @@ st.textContent = `
 document.head.appendChild(st);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Som de tecla: vários players em rodízio, para as teclas se sobreporem sem cortar.
+const pool = Array.from({ length: 8 }, () => {
+  const a = new Audio('assets/audio/tecla.mp3');
+  a.preload = 'auto'; a.volume = KEY_VOL;
+  return a;
+});
+let pi = 0, kn = 0;
+function key(c) {
+  if (c === ' ' || ++kn % KEY_EVERY) return; // espaço não soa
+  const a = pool[pi++ % pool.length];
+  a.currentTime = 0;
+  a.playbackRate = 0.95 + Math.random() * 0.1; // leve variação, soa menos mecânico
+  a.play().catch(() => {});
+}
 // Só começa a digitar depois do primeiro toque do jogador (o da tela "Toque para começar").
 const gesture = new Promise((res) => {
   const f = () => { document.removeEventListener('pointerdown', f, true); setTimeout(res, 500); };
@@ -70,6 +87,7 @@ function typeText(box, text, onDone) {
         if (stop) return;
         t.textContent = line.slice(0, i); r.textContent = line.slice(i);
         const c = line[i - 1];
+        key(c);
         await sleep(CHAR_MS + (c === '.' || c === '…' ? 260 : c === ',' ? 130 : 0));
       }
       await sleep(LINE_PAUSE);
