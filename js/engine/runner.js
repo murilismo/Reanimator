@@ -60,10 +60,11 @@ async function show(id, pending, cured) {
   if (s.morbid && state.madness.includes('fixacao')) text += '\n\n' + s.morbid;
   if (s.paranoid && state.madness.includes('paranoia')) text += '\n\n' + s.paranoid;
 
-  if (s.test) { // teste de Sanidade: texto aparece, escolhas só depois da rolagem
+    const test = typeof s.test === 'function' ? s.test(state) : s.test;
+  if (test) { // teste de Sanidade: texto aparece, escolhas só depois da rolagem
     busy = true;
     ui.render({ speaker: s.speaker, text }, [], () => {});
-    const r = await runTest(s.test);
+    const r = await runTest(test);
     if (r.loss) { audio.sfx('sanidade'); apply({ sanity: -r.loss }); }
     if (r.madness) state.madness.push(r.madness);
     ui.setSanity(state.sanity);
