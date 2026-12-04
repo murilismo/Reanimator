@@ -1,11 +1,14 @@
 // Telas especiais: narração sobre preto e seleção de personagem. Injeta o próprio CSS.
+const CHAR_MS = 32;    // ms por caractere (velocidade da "máquina de escrever")
+const LINE_PAUSE = 500; // pausa ao fim de cada linha
+
 const st = document.createElement('style');
 st.textContent = `
 .scr{position:fixed;inset:0;z-index:1000;background:#14110f;display:flex;padding:24px;overflow-y:auto;font-family:Georgia,"Times New Roman",serif;cursor:pointer}
 .scr-in{margin:auto;max-width:34em;width:100%;text-align:center;font-style:italic;color:#8f866f;font-size:19px;line-height:1.7}
-.scr-line{margin:0 0 .5em;opacity:0;transition:opacity 1.4s ease}
+.scr-line{margin:0 0 .5em}
+.scr-line .r{visibility:hidden}
 .scr-gap{margin:0;height:.9em}
-.scr-line.on{opacity:1}
 .scr-hint{margin-top:2em;font-size:13px;opacity:0;transition:opacity 1.2s ease}
 .scr-hint.on{opacity:.6}
 .scr.sel{cursor:default}
@@ -19,6 +22,13 @@ st.textContent = `
 .card:active,.card:focus-visible{border-color:#d9cfb8;outline:2px solid #8a2a22}`;
 document.head.appendChild(st);
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Só começa a digitar depois do primeiro toque do jogador (o da tela "Toque para começar").
+const gesture = new Promise((res) => {
+  const f = () => { document.removeEventListener('pointerdown', f, true); setTimeout(res, 500); };
+  document.addEventListener('pointerdown', f, true);
+});
+
 let layer = null;
 export function clear() { if (layer) { layer.remove(); layer = null; } }
 function mk(cls) {
@@ -31,45 +41,68 @@ function mk(cls) {
   document.body.appendChild(layer);
   return box;
 }
-const readMs = (t) => Math.min(3000, 700 + t.length * 22); // tempo de leitura antes da próxima linha
 
-function lines(box, text) { // linhas aparecem em fade, uma após a outra; devolve {els, end}
-  const els = []; let t = 0;
+// Digita o texto linha por linha, letra por letra. O texto restante fica invisível
+// (ocupa o lugar), então nada pula na tela. Devolve { skip(), done }.
+function typeText(box, text, onDone) {
+  const items = [];
   for (const line of text.split('\n')) {
     const p = document.createElement('p');
-    p.textContent = line || '\u00a0';
-    p.className = line ? 'scr-line' : 'scr-gap';
-    box.appendChild(p);
-    if (line) { els.push([p, t]); t += readMs(line); }
+    if (!line) { p.className = 'scr-gap'; box.appendChild(p); continue; }
+    p.className = 'scr-line';
+    const t = document.createElement('span'), r = document.createElement('span');
+    r.className = 'r'; r.textContent = line;
+    p.append(t, r); box.appendChild(p);
+    items.push({ t, r, line });
   }
-  return { els, end: t };
+  const h = { done: false, skip: null };
+  let stop = false;
+  const finish = () => {
+    if (h.done) return;
+    h.done = true; stop = true;
+    items.forEach(({ t, r, line }) => { t.textContent = line; r.textContent = ''; });
+    if (onDone) onDone();
+  };
+  h.skip = finish;
+  (async () => {
+    for (const { t, r, line } of items) {
+      for (let i = 1; i <= line.length; i++) {
+        if (stop) return;
+        t.textContent = line.slice(0, i); r.textContent = line.slice(i);
+        const c = line[i - 1];
+        await sleep(CHAR_MS + (c === '.' || c === '…' ? 260 : c === ',' ? 130 : 0));
+      }
+      await sleep(LINE_PAUSE);
+    }
+    finish();
+  })();
+  return h;
 }
 
-// Narração: o 1º toque mostra tudo na hora, o 2º avança. hold (ms) bloqueia toques no início.
+// Narração: o 1º toque completa o texto, o 2º avança. hold (ms) bloqueia toques no início.
 export function narrate(text, hold = 0) {
-  return new Promise((resolve) => {
+  return new Promise(async (resolve) => {
     const box = mk();
-    const { els, end } = lines(box, text);
     const hint = document.createElement('div');
     hint.className = 'scr-hint'; hint.textContent = 'toque para continuar';
-    box.appendChild(hint);
-    const t0 = Date.now(); let all = false;
-    const timers = els.map(([p, t]) => setTimeout(() => p.classList.add('on'), t + 100));
-    const reveal = () => { all = true; timers.forEach(clearTimeout); els.forEach(([p]) => p.classList.add('on')); hint.classList.add('on'); };
-    timers.push(setTimeout(reveal, end + 600));
-    layer.addEventListener('click', () => {
-      if (Date.now() - t0 < hold) return;
-      if (!all) reveal(); else resolve();
+    const lyr = layer;
+    await gesture;
+    if (layer !== lyr) return;
+    const t0 = Date.now();
+    const h = typeText(box, text, () => { box.appendChild(hint); requestAnimationFrame(() => hint.classList.add('on')); });
+    lyr.addEventListener('click', () => {
+      if (Date.now() - t0 < Math.max(hold, 400)) return;
+      if (!h.done) h.skip(); else resolve();
     });
   });
 }
 
-// Seleção: cabeçalho em fade, depois um cartão por personagem. Resolve com a chave escolhida.
+// Seleção: cabeçalho digitado, depois um cartão por personagem (fade). Resolve com a chave escolhida.
 // list: [{ key, name, traits, desc }]; os avatares vêm de assets/img/avatar_<key>.png
 export function pick(list, header) {
-  return new Promise((resolve) => {
+  return new Promise(async (resolve) => {
     const box = mk('sel');
-    const h = lines(box, header);
+    const lyr = layer;
     const cards = list.map((it) => {
       const b = document.createElement('button');
       b.className = 'card';
@@ -82,10 +115,13 @@ export function pick(list, header) {
       }
       b.append(img, d);
       b.addEventListener('click', () => resolve(it.key), { once: true });
-      box.appendChild(b);
       return b;
     });
-    h.els.forEach(([p, t]) => setTimeout(() => p.classList.add('on'), t + 100));
-    cards.forEach((b, i) => setTimeout(() => b.classList.add('on'), h.end + 600 + i * 1100));
+    await gesture;
+    if (layer !== lyr) return;
+    const h = typeText(box, header, () => {
+      cards.forEach((b, i) => { box.appendChild(b); setTimeout(() => requestAnimationFrame(() => b.classList.add('on')), 500 + i * 1100); });
+    });
+    lyr.addEventListener('click', () => { if (!h.done) h.skip(); });
   });
 }
