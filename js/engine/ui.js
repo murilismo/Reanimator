@@ -96,7 +96,8 @@ export function render({ speaker, text }, choices, onPick) {
   for (const c of choices) {
     const b = document.createElement('button');
     b.textContent = c.text;
-    b.addEventListener('click', () => onPick(c), { once: true });
+    if (c.glow) b.classList.add('glow');
+    b.addEventListener('click', () => onPick(c, b));
     box.appendChild(b);
   }
 }
