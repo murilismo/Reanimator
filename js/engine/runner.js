@@ -1,6 +1,9 @@
 import { state, reset, apply } from './state.js';
 import * as ui from './ui.js';
 import * as audio from './audio.js';
+import * as fx from './effects.js';
+import { run as runTest } from './test.js';
+import { TABLE } from './madness.js';
 import { scenes } from '../../story/cap01.js';
 
 let busy = false; // evita toques duplos durante a transição
@@ -8,7 +11,7 @@ let busy = false; // evita toques duplos durante a transição
 export function start(fade = false) {
   audio.showStartScreen();
   if (!fade) {
-    reset();
+    reset(); fx.update(state);
     audio.ambience(null);
     show('start', null);
     return;
@@ -16,32 +19,32 @@ export function start(fade = false) {
   busy = true;
   audio.stopSfx(ui.T_OUT);
   ui.transition(() => {
-    reset();
+    reset(); fx.update(state);
     audio.ambience(null);
     audio.setMusic(true);
     show('start', null);
   });
 }
 
-// Som das perdas: sanidade e karma negativos.
 function somDosEfeitos(e) {
   if (!e) return;
   if (e.sanity < 0) audio.sfx('sanidade');
   if (e.karma < 0) audio.sfx('karma');
 }
 
-// Troca de cena com transição: efeitos da cena anterior somem junto com a tela.
-function go(id, pending) {
+function go(id, pending, cured) {
   busy = true;
   audio.stopSfx(ui.T_OUT);
-  ui.transition(() => show(id, pending));
+  ui.transition(() => show(id, pending, cured));
 }
 
-function show(id, pending) {
+function curedNotice(k) { if (k) fx.notice('A condição «' + TABLE[k].name + '» se dissipa.'); }
+
+async function show(id, pending, cured) {
   const s = scenes[id];
   if (!s) { console.error('Cena inexistente:', id); busy = false; return; }
-  apply(s.effects);
-  somDosEfeitos(pending); // consequência da escolha anterior, sentida ao chegar
+  const c2 = apply(s.effects);
+  somDosEfeitos(pending);
   somDosEfeitos(s.effects);
   if ('music' in s) audio.setMusic(s.music);
   if ('ambience' in s) audio.ambience(s.ambience);
@@ -49,16 +52,40 @@ function show(id, pending) {
   ui.setSanity(state.sanity);
   ui.setAvatar(state.char);
   ui.setBackground(typeof s.bg === 'function' ? s.bg(state) : s.bg);
-  const text = typeof s.text === 'function' ? s.text(state) : s.text;
+  fx.update(state);
+  fx.dissociate(state);
+  curedNotice(cured || c2);
+
+  let text = typeof s.text === 'function' ? s.text(state) : s.text;
+  if (s.morbid && state.madness.includes('fixacao')) text += '\n\n' + s.morbid;
+  if (s.paranoid && state.madness.includes('paranoia')) text += '\n\n' + s.paranoid;
+
+  if (s.test) { // teste de Sanidade: texto aparece, escolhas só depois da rolagem
+    busy = true;
+    ui.render({ speaker: s.speaker, text }, [], () => {});
+    const r = await runTest(s.test);
+    if (r.loss) { audio.sfx('sanidade'); apply({ sanity: -r.loss }); }
+    if (r.madness) state.madness.push(r.madness);
+    ui.setSanity(state.sanity);
+    fx.update(state);
+  }
+
   const choices = (s.choices || [{ text: s.label || 'Continuar', next: s.next }])
-    .filter((c) => !c.if || c.if(state));
+    .filter((c) => !c.if || c.if(state))
+    .map((c) => ({ ...c, glow: c.dark && state.madness.includes('fascinio') }));
   busy = false;
-  ui.render({ speaker: s.speaker, text }, choices, (c) => {
+  ui.render({ speaker: s.speaker, text }, choices, (c, btn) => {
     if (busy) return;
+    if (state.madness.includes('tremor') && !btn.dataset.slipped && Math.random() < 0.2) {
+      btn.dataset.slipped = '1'; // a mão falha uma vez: o botão escorrega
+      btn.classList.add('slip');
+      setTimeout(() => btn.classList.remove('slip'), 500);
+      return;
+    }
     audio.sfx('click');
     if (c.set) Object.assign(state, c.set);
-    apply(c.effects);
+    const cu = apply(c.effects);
     if (c.next === '@restart') start(true);
-    else go(c.next, c.effects);
+    else go(c.next, c.effects, cu);
   });
 }
