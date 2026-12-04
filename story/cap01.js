@@ -5,6 +5,7 @@
 //      sfx: 'nome' ou { name, times, gap }
 // Teste de Sanidade: test: { difficulty: 'normal'|'hard'|'extreme', loss: { success, failure } } (número ou 'NdM'),
 //      ou função (state) => test. O teste roda depois do texto e antes das escolhas.
+// Narração: { narration: 'texto', next, hold? }. Seleção: { text (cabeçalho), select: [{key,name,traits,desc}], next }.
 // Loucura: morbid (texto extra com Fixação no corpo), paranoid (texto extra com Paranoia).
 
 const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
@@ -17,14 +18,22 @@ const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 // Em todos: 'Encontraram também sinais de uma cova aberta no cemitério.'
 
 export const scenes = {
+  // Narração (sobre preto) e seleção de personagem. Cada \n é uma linha com fade; \n\n cria um espaço.
   start: {
-    bg: 'sala_miskatonic',
-    text: 'Arkham, 1905. Universidade Miskatonic. Quem é você?',
-    choices: [
-      { text: 'Keith Gardens', set: { char: 'keith' }, next: 'abertura' },
-      { text: 'Nathalie "Nat" Hernandéz', set: { char: 'nat' }, next: 'abertura' },
-      { text: 'Jackson "Jax" Hightower', set: { char: 'jax' }, next: 'abertura' },
+    narration: 'Arkham, 1905…\nUniversidade Miskatonic,\nDepartamento de medicina.\n\nUm estudante notável, conhecido por suas loucuras sobre a natureza da morte e a possibilidade de superá-la artificialmente.\n\nSuas ideias eram amplamente ridicularizadas pela academia. E eu era sua companhia mais próxima.',
+    next: 'escolha',
+  },
+  escolha: {
+    text: 'Estávamos no terceiro ano, a maravilha e o diabolismo de seus experimentos me fascinavam extremamente… Eu era…',
+    select: [
+      { key: 'keith', name: 'Keith Gardens', traits: 'Branco, 1.75 de altura, cabelos castanhos, estrutura franzina.',
+        desc: 'Um jovem estudante de medicina, com aspirações de ter uma vida mediana. Eu gostava de música, defendia valores do tradicionalismo americano, gostava de esportes e era fascinado pela musculatura humana.' },
+      { key: 'nat', name: 'Nathalie “Nat” Hernandéz', traits: 'Latina, 1.67 de altura, cabelos pretos e levemente ondulados até o meio das costas, corpo curvilíneo.',
+        desc: 'Uma jovem estudante de medicina, com aspirações de trabalhar com autópsias, pois eu sonhava em analisar e descobrir causas da morte. Eu costumava manter minhas raízes culturais, gostava de taxidermia e era fascinada por notícias sensacionalistas.' },
+      { key: 'jax', name: 'Jackson “Jax” Hightower', traits: 'Negro, 1,89 de altura, cabelos estilo black power curto, corpo atlético e musculoso.',
+        desc: 'Um jovem estudante de medicina, com aspirações de me especializar em medicina do esporte, pois eu sonhava em trabalhar com isso. Eu gostava de frequentar salões de dança e clubes da comunidade, de dançar, e era fascinado por jogar futebol americano, atuando como halfback pelo time da universidade Miskatonic.' },
     ],
+    next: 'abertura',
   },
   abertura: {
     bg: 'sala_miskatonic',
