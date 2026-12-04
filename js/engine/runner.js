@@ -18,6 +18,7 @@ export function start(fade = false) {
   ui.transition(() => {
     reset();
     audio.ambience(null);
+    audio.setMusic(true);
     show('start', null);
   });
 }
@@ -42,6 +43,7 @@ function show(id, pending) {
   apply(s.effects);
   somDosEfeitos(pending); // consequência da escolha anterior, sentida ao chegar
   somDosEfeitos(s.effects);
+  if ('music' in s) audio.setMusic(s.music);
   if ('ambience' in s) audio.ambience(s.ambience);
   if (s.sfx) audio.sfx(s.sfx);
   ui.setSanity(state.sanity);
