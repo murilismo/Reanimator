@@ -1,7 +1,8 @@
 // Capítulo 1, "From the Dark". TEXTO PROVISÓRIO: serve para testar o motor.
 // Cena: { bg (string ou função de state), speaker, text (string ou função de state), choices[], next, label, effects }
 // Escolha: { text, next, effects: {sanity, karma}, set: {campo: valor}, if: state => bool }
-// Som: ambience: 'grilos' (liga), null (desliga), ausente (mantém); sfx: 'nome' ou { name, times, gap }
+// Som: ambience: 'grilos' ou 'fire' (liga), null (desliga), ausente (mantém); music: false (silencia a trilha), true (volta);
+//      sfx: 'nome' ou { name, times, gap }
 
 const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 
@@ -96,13 +97,15 @@ export const scenes = {
   },
   fugir: {
     bg: (s) => 'incendio_' + s.labKey,
-    ambience: null,
+    music: false,
+    ambience: 'fire',
     text: (s) => 'Você escapa. Atrás de você, ' + s.lab + ' arde na noite. Você não olha para trás.\n\n(Fim do Cap. 1. O Cap. 2 ainda não existe.)',
     choices: [{ text: 'Recomeçar', next: '@restart' }],
   },
   morte: {
     bg: (s) => 'incendio_' + s.labKey,
-    ambience: null,
+    music: false,
+    ambience: 'fire',
     text: (s) => 'Você se aproxima. Os berros cessam, e as chamas tomam ' + s.lab + '. Você não sai.\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
     choices: [{ text: 'Voltar ao início', next: '@restart' }],
   },
