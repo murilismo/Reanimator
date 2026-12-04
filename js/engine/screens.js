@@ -2,7 +2,8 @@
 const CHAR_MS = 32;    // ms por caractere (velocidade da "máquina de escrever")
 const LINE_PAUSE = 500; // pausa ao fim de cada linha
 const KEY_VOL = 0.5;    // volume da tecla (0 a 1)
-const KEY_EVERY = 1;    // 1 = uma tecla por letra; 2 = a cada duas letras, etc.
+const KEY_MIN = 95;     // intervalo mínimo entre teclas (ms)
+const KEY_MAX = 210;    // intervalo máximo entre teclas (ms)
 
 const st = document.createElement('style');
 st.textContent = `
@@ -32,19 +33,27 @@ const pool = Array.from({ length: 8 }, () => {
   a.preload = 'auto'; a.volume = KEY_VOL;
   return a;
 });
-let pi = 0, kn = 0;
-function key(c) {
-  if (c === ' ' || ++kn % KEY_EVERY) return; // espaço não soa
+let pi = 0, typing = false;
+function key() {
   const a = pool[pi++ % pool.length];
   a.currentTime = 0;
-  a.playbackRate = 0.95 + Math.random() * 0.1; // leve variação, soa menos mecânico
+  a.volume = KEY_VOL * (0.7 + Math.random() * 0.3); // força da tecla varia
+  a.playbackRate = 0.92 + Math.random() * 0.16;      // duração/tom varia
   a.play().catch(() => {});
 }
-// Só começa a digitar depois do primeiro toque do jogador (o da tela "Toque para começar").
-const gesture = new Promise((res) => {
-  const f = () => { document.removeEventListener('pointerdown', f, true); setTimeout(res, 500); };
-  document.addEventListener('pointerdown', f, true);
-});
+// Cadência independente das letras: rajadas de 3 a 7 teclas em ritmo irregular, com respiros.
+// Só soa enquanto há digitação (silêncio nas pausas entre linhas).
+async function keys(h) {
+  while (!h.done) {
+    if (!typing) { await sleep(60); continue; }
+    const burst = 3 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < burst && typing && !h.done; i++) {
+      key();
+      await sleep(KEY_MIN + Math.random() * (KEY_MAX - KEY_MIN));
+    }
+    await sleep(120 + Math.random() * 320);
+  }
+}
 
 let layer = null;
 export function clear() { if (layer) { layer.remove(); layer = null; } }
@@ -76,20 +85,22 @@ function typeText(box, text, onDone) {
   let stop = false;
   const finish = () => {
     if (h.done) return;
-    h.done = true; stop = true;
+    h.done = true; stop = true; typing = false;
     items.forEach(({ t, r, line }) => { t.textContent = line; r.textContent = ''; });
     if (onDone) onDone();
   };
   h.skip = finish;
+  keys(h);
   (async () => {
     for (const { t, r, line } of items) {
+      typing = true;
       for (let i = 1; i <= line.length; i++) {
         if (stop) return;
         t.textContent = line.slice(0, i); r.textContent = line.slice(i);
         const c = line[i - 1];
-        key(c);
         await sleep(CHAR_MS + (c === '.' || c === '…' ? 260 : c === ',' ? 130 : 0));
       }
+      typing = false;
       await sleep(LINE_PAUSE);
     }
     finish();
