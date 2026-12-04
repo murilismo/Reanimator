@@ -3,6 +3,7 @@ import * as ui from './ui.js';
 import * as audio from './audio.js';
 import * as fx from './effects.js';
 import { run as runTest } from './test.js';
+import * as scr from './screens.js';
 import { TABLE } from './madness.js';
 import { scenes } from '../../story/cap01.js';
 
@@ -43,6 +44,7 @@ function curedNotice(k) { if (k) fx.notice('A condição «' + TABLE[k].name + '
 async function show(id, pending, cured) {
   const s = scenes[id];
   if (!s) { console.error('Cena inexistente:', id); busy = false; return; }
+  scr.clear();
   const c2 = apply(s.effects);
   somDosEfeitos(pending);
   somDosEfeitos(s.effects);
@@ -56,11 +58,25 @@ async function show(id, pending, cured) {
   fx.dissociate(state);
   curedNotice(cured || c2);
 
+  if (s.narration) { // narração sobre preto; avança no toque
+    busy = false;
+    await scr.narrate(s.narration, s.hold || 0);
+    go(s.next);
+    return;
+  }
+  if (s.select) { // seleção de personagem; s.text é o cabeçalho
+    busy = false;
+    state.char = await scr.pick(s.select, s.text);
+    audio.sfx('click');
+    go(s.next);
+    return;
+  }
+
   let text = typeof s.text === 'function' ? s.text(state) : s.text;
   if (s.morbid && state.madness.includes('fixacao')) text += '\n\n' + s.morbid;
   if (s.paranoid && state.madness.includes('paranoia')) text += '\n\n' + s.paranoid;
 
-    const test = typeof s.test === 'function' ? s.test(state) : s.test;
+  const test = typeof s.test === 'function' ? s.test(state) : s.test;
   if (test) { // teste de Sanidade: texto aparece, escolhas só depois da rolagem
     busy = true;
     ui.render({ speaker: s.speaker, text }, [], () => {});
