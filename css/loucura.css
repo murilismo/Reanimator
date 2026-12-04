@@ -1,0 +1,34 @@
+#game { position: relative; }
+#calm-btn { background: none; border: 1px solid var(--dim); color: var(--dim); width: 28px; height: 28px; cursor: pointer; font-size: 14px; }
+#avatar { transition: opacity .8s ease; }
+.ov { position: fixed; inset: 0; z-index: 4000; background: rgba(20,17,15,.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ov-box { background: var(--panel); border: 1px solid var(--blood); padding: 20px; max-width: 460px; width: 100%; text-align: center; line-height: 1.5; }
+.ov-box h2 { margin: 0 0 10px; font-size: 18px; font-weight: normal; font-style: italic; color: var(--dim); }
+.ov-box p { margin: 8px 0; text-align: left; }
+.ov-box #res { text-align: center; min-height: 3em; }
+.dim { color: var(--dim); text-align: center !important; }
+.bad { color: var(--blood); font-weight: bold; }
+.dice { display: flex; justify-content: center; gap: 14px; margin: 14px 0; }
+.dice span { font-size: 40px; min-width: 2.4ch; padding: 6px 10px; background: var(--ink); border: 1px solid var(--dim); font-variant-numeric: tabular-nums; }
+.ov-btn { font: inherit; color: var(--bone); background: var(--ink); border: 1px solid var(--dim); padding: 12px 20px; min-height: 48px; cursor: pointer; margin-top: 10px; }
+.notice { position: fixed; top: 44px; left: 50%; transform: translateX(-50%); z-index: 3000; color: var(--dim); font-style: italic; background: rgba(20,17,15,.85); padding: 6px 12px; animation: nfade 4.2s forwards; }
+@keyframes nfade { 0%,85% { opacity: 1 } 100% { opacity: 0 } }
+#choices button.glow { border-color: var(--blood); box-shadow: 0 0 8px var(--blood); animation: pulse 2.4s infinite; }
+#choices button.slip { animation: slip .5s; }
+@keyframes pulse { 50% { box-shadow: 0 0 2px var(--blood); } }
+@keyframes slip { 30% { transform: translateX(34px) } 60% { transform: translateX(-8px) } 100% { transform: none } }
+/* Glitch por intensidade */
+.m1 #dialog { animation: tremor .3s infinite; }
+@keyframes tremor { 50% { transform: translate(.6px,-.6px) } }
+.m2 #text, .m3 #text { animation: rgb 6s infinite; }
+@keyframes rgb { 0%,90%,100% { text-shadow: none } 92% { text-shadow: 2px 0 #c33, -2px 0 #3cc } 95% { text-shadow: -3px 0 #c33, 3px 0 #3cc } }
+.m3 #text { animation: rgb 6s infinite, warp 9s infinite; }
+@keyframes warp { 0%,94%,100% { transform: none } 96% { transform: skewX(-4deg) scaleY(1.03) } }
+.m3::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 10;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75)); animation: vig 3.5s ease-in-out infinite; }
+@keyframes vig { 50% { opacity: .45 } }
+#text.insomnia { animation: tremor .22s infinite; }
+.burst { animation: burst .7s steps(2); }
+@keyframes burst { 20% { transform: translate(-6px,2px); filter: hue-rotate(90deg) saturate(2) } 40% { transform: translate(5px,-3px); filter: invert(.15) } 60% { transform: translate(-3px,0); filter: hue-rotate(-60deg) } 100% { transform: none; filter: none } }
+body.calm *, body.calm *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #game *, #game::after { animation: none !important; } }
