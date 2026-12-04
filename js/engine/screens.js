@@ -55,6 +55,12 @@ async function keys(h) {
   }
 }
 
+// Só começa a digitar depois do primeiro toque do jogador (o da tela "Toque para começar").
+const gesture = new Promise((res) => {
+  const f = () => { document.removeEventListener('pointerdown', f, true); setTimeout(res, 500); };
+  document.addEventListener('pointerdown', f, true);
+});
+
 let layer = null;
 export function clear() { if (layer) { layer.remove(); layer = null; } }
 function mk(cls) {
