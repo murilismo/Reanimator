@@ -20,11 +20,11 @@ const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 export const scenes = {
   // Narração (sobre preto) e seleção de personagem. Cada \n é uma linha com fade; \n\n cria um espaço.
   start: {
-    narration: 'Arkham, 1905…\nUniversidade Miskatonic,\nDepartamento de medicina.\n\nUm estudante notável, conhecido por suas loucuras sobre a natureza da morte e a possibilidade de superá-la artificialmente.\n\nSuas ideias eram amplamente ridicularizadas pela academia. E eu era sua companhia mais próxima.',
+    narration: 'Arkham, 1905…\nUniversidade Miskatonic,\nDepartamento de medicina.\n\nUm estudante notável, conhecido por suas loucuras sobre a natureza da morte e a possibilidade de superá-la artificialmente. Seu nome era Herbert West. Loiro, franzino, olhos azuis, óculos…',
     next: 'escolha',
   },
   escolha: {
-    text: 'Estávamos no terceiro ano, a maravilha e o diabolismo de seus experimentos me fascinavam extremamente… Eu era…',
+    text: 'Suas ideias eram amplamente ridicularizadas pela academia. E eu era sua companhia mais próxima.\n\nEstávamos no terceiro ano, a maravilha e o diabolismo de seus experimentos me fascinavam extremamente… Eu era…',
     select: [
       { key: 'keith', name: 'Keith Gardens', traits: 'Branco, 1.75 de altura, cabelos castanhos, estrutura franzina.',
         desc: 'Um jovem estudante de medicina, com aspirações de ter uma vida mediana. Eu gostava de música, defendia valores do tradicionalismo americano, gostava de esportes e era fascinado pela musculatura humana.' },
