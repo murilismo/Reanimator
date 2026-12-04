@@ -1,8 +1,11 @@
 // Capítulo 1, "From the Dark". TEXTO PROVISÓRIO: serve para testar o motor.
-// Cena: { bg (string ou função de state), speaker, text (string ou função de state), choices[], next, label, effects }
-// Escolha: { text, next, effects: {sanity, karma}, set: {campo: valor}, if: state => bool }
+// Cena: { bg, speaker, text, choices[], next, label, effects, test, morbid, paranoid }
+// Escolha: { text, next, effects: {sanity, karma}, set: {campo: valor}, if: state => bool, dark: true (brilha com Fascínio mórbido) }
 // Som: ambience: 'grilos' ou 'fire' (liga), null (desliga), ausente (mantém); music: false (silencia a trilha), true (volta);
 //      sfx: 'nome' ou { name, times, gap }
+// Teste de Sanidade: test: { difficulty: 'normal'|'hard'|'extreme', loss: { success, failure } } (número ou 'NdM'),
+//      ou função (state) => test. O teste roda depois do texto e antes das escolhas.
+// Loucura: morbid (texto extra com Fixação no corpo), paranoid (texto extra com Paranoia).
 
 const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 
@@ -31,12 +34,14 @@ export const scenes = {
       nat: '(Você já está pensando em como testar isso.)',
       jax: '(Você sente que, se algo der errado, o peso cairá sobre você.)',
     }),
+    paranoid: '(Ele disse "ele pode voltar". Voltar para quem? Por que olhou para você ao dizer isso?)',
     next: 'halsey',
   },
   halsey: {
     bg: 'sala_miskatonic',
     speaker: 'Dr. Halsey',
     text: 'Seus experimentos estão suspensos, West. Sem discussão.',
+    paranoid: '(Halsey fala com West, mas é a você que ele encara. Ele sabe de algo.)',
     choices: [
       { text: 'Defender West.', next: 'lab' },
       { text: 'Concordar com o Dr. Halsey.', next: 'lab' },
@@ -68,31 +73,41 @@ export const scenes = {
     sfx: { name: 'digging', times: 3, gap: 400 },
     next: 'espec1',
   },
+  // Primeira perda FIXA (-15): deixa a Sanidade baixa o bastante para os testes seguintes poderem falhar.
   espec1: {
     bg: 'cemiterio_noite',
     text: 'Vocês cavam, carregam o corpo e aplicam o primeiro soro. Nada acontece. O silêncio pesa.',
+    morbid: 'A carne já cedia sob os dedos, fria e mole, e você reparou em cada detalhe sem querer.',
     effects: { sanity: -15 },
     next: 'soro',
   },
+  // A concentração agora define a DIFICULDADE do teste na cena seguinte (despertar).
   soro: {
     bg: (s) => 'lab_' + s.labKey,
     ambience: null,
     sfx: 'soro',
     speaker: 'Herbert West',
     text: 'Preparei um segundo soro. Qual concentração?',
+    paranoid: '(Ele sorri ao perguntar. Por que pergunta a você?)',
     choices: [
-      { text: 'Baixa.', effects: { sanity: -10 }, next: 'despertar' },
-      { text: 'Média.', effects: { sanity: -17 }, next: 'despertar' },
-      { text: 'Alta.', effects: { sanity: -25 }, next: 'despertar' },
+      { text: 'Baixa.', set: { dose: 'baixa' }, next: 'despertar' },
+      { text: 'Média.', set: { dose: 'media' }, next: 'despertar' },
+      { text: 'Alta.', set: { dose: 'alta' }, next: 'despertar' },
     ],
   },
   despertar: {
     bg: (s) => 'lab_' + s.labKey,
     sfx: 'gritos',
     text: 'Antes do fim, o corpo desperta com berros guturais que não parecem humanos.',
+    morbid: 'Os músculos se contorcem sob a pele, cada fibra reagindo, e você não consegue desviar o olhar.',
+    test: (s) => ({
+      baixa: { difficulty: 'normal',  loss: { success: 2, failure: '1d6' } },
+      media: { difficulty: 'hard',    loss: { success: 3, failure: '1d8' } },
+      alta:  { difficulty: 'extreme', loss: { success: 4, failure: '2d6' } },
+    }[s.dose] || { difficulty: 'normal', loss: { success: 2, failure: '1d6' } }),
     choices: [
       { text: 'Fugir.', effects: { sanity: 5 }, next: 'fugir' },
-      { text: 'Ir olhar.', next: 'morte' },
+      { text: 'Ir olhar.', dark: true, next: 'morte' },
     ],
   },
   fugir: {
@@ -107,6 +122,6 @@ export const scenes = {
     music: false,
     ambience: 'fire',
     text: (s) => 'Você se aproxima. Os berros cessam, e as chamas tomam ' + s.lab + '. Você não sai.\n\nConquista: Curiosidade Fatal.\n"Alguns sons deviam ser deixados no escuro."',
-    choices: [{ text: 'Voltar ao início', next: '@restart' }],
+    choices: [{ text: 'Recomeçar', next: '@restart' }],
   },
 };
