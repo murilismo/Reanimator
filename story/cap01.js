@@ -102,10 +102,18 @@ export const scenes = {
     ambience: 'grilos',
     text: 'Onde montar o laboratório?',
     choices: [
-      { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman', labKey: 'chapman' }, next: 'obit' },
-      { text: 'Celeiro abandonado na estrada de Aylesbury', set: { lab: 'o celeiro da estrada de Aylesbury', labKey: 'aylesbury' }, next: 'obit' },
-      { text: 'Armazém desativado à beira do Miskatonic', set: { lab: 'o armazém à beira do Miskatonic', labKey: 'armazem' }, next: 'obit' },
+      { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman', labKey: 'chapman' }, next: 'narra6' },
+      { text: 'Celeiro abandonado na estrada de Aylesbury', set: { lab: 'o celeiro da estrada de Aylesbury', labKey: 'aylesbury' }, next: 'narra6' },
+      { text: 'Armazém desativado à beira do Miskatonic', set: { lab: 'o armazém à beira do Miskatonic', labKey: 'armazem' }, next: 'narra6' },
     ],
+  },
+  // Insert de narração (Texto 6): entra entre a escolha do laboratório e o obituário.
+  narra6: {
+    narration:
+      'Enquanto estávamos no laboratório da Universidade, jamais precisávamos ir atrás de espécimes nós mesmos. Era tudo fornecido pela instituição.\n' +
+      'Então, começamos a procurar as oportunidades ideais, acompanhando os obituários do jornal.\n' +
+      'Agíamos como carniceiros, sempre procurando os cadáveres mais frescos que pudéssemos encontrar.',
+    next: 'obit',
   },
   obit: {
     bg: 'jornal_obituario',
@@ -128,6 +136,16 @@ export const scenes = {
     text: 'Vocês cavam, carregam o corpo e aplicam o primeiro soro. Nada acontece. O silêncio pesa.',
     morbid: 'A carne já cedia sob os dedos, fria e mole, e você reparou em cada detalhe sem querer.',
     effects: { sanity: -15 },
+    next: 'narra7',
+  },
+  // Insert de narração (Texto 7): entra antes da cena do soro.
+  narra7: {
+    narration:
+      'O soro sempre variava, com o intuito de atingir os resultados esperados da reanimação.\n' +
+      'A base consistia em um composto de adrenalina, microdoses de estriquinina, fósforo branco, e um composto de éter com tecidos biológicos.\n' +
+      'E a isso, costumávamos adicionar um estabilizador químico à base de formaldeído.\n' +
+      'Vez ou outra, exausto de tanto pensar e experimentar com diferentes concentrações, West me pedia para definir as concentrações do soro.\n' +
+      'Lembro de uma vez, logo depois de montarmos nosso laboratório clandestino, em que ele me perguntou qual seria a concentração de fósforo branco para o teste com o espécime que tínhamos.',
     next: 'soro',
   },
   // A concentração agora define a DIFICULDADE do teste na cena seguinte (despertar).
@@ -136,7 +154,7 @@ export const scenes = {
     ambience: null,
     sfx: 'soro',
     speaker: 'Herbert West',
-    text: 'Preparei um segundo soro. Qual concentração?',
+    text: 'Preparei um segundo soro. Qual concentração de fósforo branco devemos usar nesse?',
     paranoid: '(Ele sorri ao perguntar. Por que pergunta a você?)',
     choices: [
       { text: 'Baixa.', set: { dose: 'baixa' }, next: 'despertar' },
