@@ -17,6 +17,9 @@ const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 // armazem:   'O armazém desativado à beira do Miskatonic pegou fogo na madrugada. As chamas se refletiam no rio.'
 // Em todos: 'Encontraram também sinais de uma cova aberta no cemitério.'
 
+// Segundo parágrafo do Texto 4, igual para as três reações ao Dr. Halsey.
+const PROIBICAO = 'De qualquer maneira, não adiantou. A Universidade proibiu definitivamente os experimentos nefastos.';
+
 export const scenes = {
   // Narração (sobre preto) e seleção de personagem. Cada \n é uma linha com fade; \n\n cria um espaço.
   start: {
@@ -60,15 +63,44 @@ export const scenes = {
     text: '"Seus experimentos estão suspensos, West. Sem discussão."',
     paranoid: '(Halsey fala com West, mas é a você que ele encara. Ele sabe de algo.)',
     choices: [
-      { text: 'Defender West.', next: 'lab' },
-      { text: 'Concordar com o Dr. Halsey.', next: 'lab' },
-      { text: 'Ficar calado.', next: 'lab' },
+      { text: 'Defender West.', next: 'narra4a' },
+      { text: 'Concordar com o Dr. Halsey.', next: 'narra4b' },
+      { text: 'Ficar calado.', next: 'narra4c' },
     ],
+  },
+  // Insert de narração (Texto 4): o 1º parágrafo varia com a reação; o 2º (PROIBICAO) é igual.
+  narra4a: {
+    narration:
+      'Eu disse que era injusto. Que àquela altura, interromper os estudos de West era apenas uma medida de contenção de danos à imagem da Miskatonic como instituição, indo contra o progresso científico que estávamos conquistando… Mas nem eu acreditava muito nisso.\n' +
+      PROIBICAO,
+    next: 'narra5',
+  },
+  narra4b: {
+    narration:
+      'Mesmo com a amizade que me unia a West, eu disse que seria melhor mudarmos o foco para outras pesquisas, mesmo sabendo que não seria fácil convencer o jovem prodígio a parar.\n' +
+      PROIBICAO,
+    next: 'narra5',
+  },
+  narra4c: {
+    narration:
+      'Eu não sabia como reagir, nem o que dizer. Deixei que West defendesse suas teses, enquanto assistia à discussão acadêmica e ética se desenrolar.\n' +
+      PROIBICAO,
+    next: 'narra5',
+  },
+  // Insert de narração (Texto 5): apresenta os três locais antes da escolha.
+  narra5: {
+    narration:
+      'A interdição do nosso laboratório e a forte recomendação do Dr. Halsey contra as teorias de West não foram suficientes para dar fim à sua ambição. E eu não sei por que não abandonei o barco antes do naufrágio.\n' +
+      'Agora precisávamos de um novo local para montar nosso laboratório clandestino. As opções que tínhamos não eram ideais, mas era o possível para não causar alvoroço.\n' +
+      'A Fazenda Chapman, além de Meadow Hill: um lugar afastado da cidade, quieto, mas básico. O casebre era simples demais, apesar de fornecer o disfarce ideal.\n' +
+      'O celeiro abandonado na estrada de Aylesbury: outra opção afastada da cidade, mas com uma estrutura maior do que o casebre. Entretanto, a construção estava em más condições.\n' +
+      'Um armazém desativado, ao lado do campus da Miskatonic: seguramente, a melhor estrutura. Porém, a logística era complicada, e os riscos de sermos descobertos, muito mais evidentes…',
+    next: 'lab',
   },
   lab: {
     bg: 'estrada_noite',
     ambience: 'grilos',
-    text: 'Vocês precisam de um lugar discreto. A estrada segue para o lado de Meadow Hill, onde fica a velha fazenda Chapman. Onde montar o laboratório?',
+    text: 'Onde montar o laboratório?',
     choices: [
       { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman', labKey: 'chapman' }, next: 'obit' },
       { text: 'Celeiro abandonado na estrada de Aylesbury', set: { lab: 'o celeiro da estrada de Aylesbury', labKey: 'aylesbury' }, next: 'obit' },
