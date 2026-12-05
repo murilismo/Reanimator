@@ -119,10 +119,17 @@ export const scenes = {
     bg: 'jornal_obituario',
     text: 'No obituário, West procura um corpo fresco. Quem vocês escolhem?',
     choices: [
-      { text: 'Um jovem sem família.', effects: { karma: -1 }, next: 'escavacao' },
-      { text: 'Um idoso com velório movimentado.', effects: { karma: -1 }, next: 'escavacao' },
-      { text: 'O cemitério de indigentes.', effects: { karma: -1 }, next: 'escavacao' },
+      { text: 'Um jovem sem família.', effects: { karma: -1 }, next: 'narra8' },
+      { text: 'Um idoso com velório movimentado.', effects: { karma: -1 }, next: 'narra8' },
+      { text: 'O cemitério de indigentes.', effects: { karma: -1 }, next: 'narra8' },
     ],
+  },
+  // Insert de narração (Texto 8): entra entre o obituário e a escavação.
+  narra8: {
+    narration:
+      'Realizamos uma tarefa repulsiva naquela madrugada.\n' +
+      'Com pás e lamparinas a óleo, o processo de escavação era sórdido, e ficamos felizes quando nossas pás encontraram o caixão.',
+    next: 'escavacao',
   },
   escavacao: {
     bg: null,
