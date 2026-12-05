@@ -180,9 +180,17 @@ export const scenes = {
       alta:  { difficulty: 'extreme', loss: { success: 4, failure: '2d6' } },
     }[s.dose] || { difficulty: 'normal', loss: { success: 2, failure: '1d6' } }),
     choices: [
-      { text: 'Fugir.', effects: { sanity: 5 }, next: 'fugir' },
+      { text: 'Fugir.', effects: { sanity: 5 }, next: 'narra9' },
       { text: 'Ir olhar.', dark: true, next: 'morte' },
     ],
+  },
+  // Insert de narração (Texto 9): só para quem foge; entra antes da cena do incêndio.
+  narra9: {
+    narration:
+      'As esperanças já estavam se esgotando, pela falta de sinais do nosso prêmio pavoroso, que jazia na mesa de dissecação improvisada no laboratório.\n' +
+      'Já havíamos aberto a cova no porão, e iríamos descartar o nosso fracasso ao amanhecer.\n' +
+      'Como animais desabalados, West e eu saltamos a janela mais próxima, revirando tubos, lâmpadas e pipetas, mergulhando loucamente no abismo estrelado daquela noite.',
+    next: 'fugir',
   },
   fugir: {
     bg: (s) => 'incendio_' + s.labKey,
