@@ -44,12 +44,20 @@ export const scenes = {
       jax: '(Você sente que, se algo der errado, o peso cairá sobre você.)',
     }),
     paranoid: '(Ele disse "ele pode voltar". Voltar para quem? Por que olhou para você ao dizer isso?)',
+    next: 'narra3',
+  },
+  // Insert de narração (Texto 3): apresenta Halsey antes de ele aparecer.
+  narra3: {
+    narration:
+      'O Doutor Allan Halsey era o reitor da Universidade Miskatonic. Muito renomado no meio da medicina local por seu trabalho com o comportamento dos perturbados, ele comandava a escola com firmeza e decisões solidamente embasadas.\n' +
+      'Ele sempre foi, em certo nível, conivente com os estudos de West. Até que meu amigo se tornou um inconveniente para a faculdade. E eu sempre fui tolerante com os estudos de Herbert.\n' +
+      'Depois que West, em vários experimentos com diferentes soros de animação, maltratou e feriu um número imenso de porquinhos-da-índia, coelhos, gatos, cães e macacos, o Doutor Halsey interditou suas pesquisas.',
     next: 'halsey',
   },
   halsey: {
     bg: 'sala_miskatonic',
     speaker: 'Dr. Halsey',
-    text: 'Seus experimentos estão suspensos, West. Sem discussão.',
+    text: '"Seus experimentos estão suspensos, West. Sem discussão."',
     paranoid: '(Halsey fala com West, mas é a você que ele encara. Ele sabe de algo.)',
     choices: [
       { text: 'Defender West.', next: 'lab' },
