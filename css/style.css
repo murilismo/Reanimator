@@ -6,6 +6,8 @@
   --blood: #8a2a22;
   --moss: #2c3a2a;
   --green: #7fae6a;
+  --trust: #c9a63a;
+  --trust-bg: #3a3320;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--ink); color: var(--bone); }
@@ -19,6 +21,18 @@ body { font-family: Georgia, "Times New Roman", serif; -webkit-tap-highlight-col
 #sanity-fill { height: 100%; width: 100%; background: var(--green); transition: width .6s ease; }
 #sanity-num { min-width: 2.2em; text-align: right; }
 #stage { flex: 1; background-size: cover; background-position: center; image-rendering: pixelated; }
+
+/* Confiança de Halsey: barra amarela fina sobre o topo do palco, sem número */
+#trust {
+  position: absolute; top: 4px; left: 14px; right: 14px; z-index: 2;
+  display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--trust);
+  opacity: 0; transition: opacity .4s ease; pointer-events: none;
+}
+#trust.on { opacity: 1; }
+#trust-bar { flex: 1; height: 4px; background: var(--trust-bg); }
+#trust-fill { height: 100%; width: 50%; background: var(--trust); }
+#trust.flash #trust-bar { box-shadow: 0 0 8px 2px rgba(201, 166, 58, .75); transition: box-shadow .3s ease; }
+
 #dialog { background: var(--panel); border-top: 2px solid var(--blood); padding: 14px 16px 18px; }
 #speaker { font-style: italic; color: var(--dim); margin-bottom: 6px; min-height: 1.2em; }
 #dialog-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
@@ -31,4 +45,15 @@ body { font-family: Georgia, "Times New Roman", serif; -webkit-tap-highlight-col
   border: 1px solid var(--dim); padding: 12px 14px; min-height: 48px; cursor: pointer;
 }
 #choices button:active, #choices button:focus-visible { border-color: var(--bone); outline: 2px solid var(--blood); }
-@media (prefers-reduced-motion: reduce) { #sanity-fill { transition: none; } }
+
+/* Inclinação do personagem ("você se sente inclinado a..."): brilho suave em osso, sem bloquear nada.
+   Diferente do Fascínio mórbido (.glow, vermelho pulsando, em loucura.css). */
+#choices button.lean { border-color: var(--bone); animation: lean-glow 2.8s ease-in-out infinite; }
+@keyframes lean-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(217, 207, 184, 0); }
+  50% { box-shadow: 0 0 10px rgba(217, 207, 184, .35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sanity-fill { transition: none; }
+  #choices button.lean { animation: none; box-shadow: 0 0 8px rgba(217, 207, 184, .3); }
+}
