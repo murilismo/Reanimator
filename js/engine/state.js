@@ -1,9 +1,10 @@
-// Estado do jogo. Karma é oculto (sem UI).
+// Estado do jogo. Karma é oculto (sem UI). Confiança de Halsey (trust) aparece só com Halsey em cena.
 export const CURE_X = 10; // pontos de Sanidade recuperados por condição ativa, para curar uma
-export const state = { char: null, sanity: 100, karma: 0, lab: '', labKey: '', madness: [], recovery: 0 };
+export const TRUST_START = 50; // Confiança inicial de Halsey (0 a 100)
+export const state = { char: null, sanity: 100, karma: 0, trust: TRUST_START, lab: '', labKey: '', madness: [], recovery: 0 };
 
 export function reset() {
-  Object.assign(state, { char: null, sanity: 100, karma: 0, lab: '', labKey: '', madness: [], recovery: 0 });
+  Object.assign(state, { char: null, sanity: 100, karma: 0, trust: TRUST_START, lab: '', labKey: '', madness: [], recovery: 0 });
 }
 
 // Aplica efeitos. Retorna a chave da condição curada (ou null).
@@ -22,6 +23,7 @@ export function apply(fx) {
       }
     }
   }
-  if (fx.karma) state.karma += fx.karma;
+  if (fx.karma) state.karma += fx.karma; // sem teto: os limiares dos finais vêm depois
+  if (fx.trust) state.trust = Math.max(0, Math.min(100, state.trust + fx.trust));
   return cured;
 }
