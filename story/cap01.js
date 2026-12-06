@@ -1,11 +1,14 @@
 // Capítulo 1, "From the Dark". TEXTO PROVISÓRIO: serve para testar o motor.
 // Cena: { bg, speaker, text, choices[], next, label, effects, test, morbid, paranoid }
-// Escolha: { text, next, effects: {sanity, karma}, set: {campo: valor}, if: state => bool, dark: true (brilha com Fascínio mórbido) }
+// Escolha: { text, next, effects: {sanity, karma, trust}, set: {campo: valor}, if: state => bool,
+//            dark: true (brilha com Fascínio mórbido), lean: ['nat', 'jax'] (brilho suave para esses personagens; nada é bloqueado) }
+// Karma: peso por escolha de -3 a +3; o total acumulado não tem teto (limiares dos finais definidos depois).
+// Confiança de Halsey (trust): 0 a 100, começa em 50; a barra só aparece com Halsey em cena.
 // Som: ambience: 'grilos' ou 'fire' (liga), null (desliga), ausente (mantém); music: false (silencia a trilha), true (volta);
 //      sfx: 'nome' ou { name, times, gap }
 // Teste de Sanidade: test: { difficulty: 'normal'|'hard'|'extreme', loss: { success, failure } } (número ou 'NdM'),
 //      ou função (state) => test. O teste roda depois do texto e antes das escolhas.
-// Narração: { narration: 'texto', next, hold? }. Seleção: { text (cabeçalho), select: [{key,name,traits,desc}], next }.
+// Narração: { narration: 'texto' ou (state) => 'texto', next, hold? }. Seleção: { text (cabeçalho), select: [{key,name,traits,desc}], next }.
 // Loucura: morbid (texto extra com Fixação no corpo), paranoid (texto extra com Paranoia).
 
 const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
@@ -14,7 +17,7 @@ const porPersonagem = (base, v) => (s) => base + ' ' + (v[s.char] || '');
 // Fundo: (s) => 'jornal_incendio_' + s.labKey
 // chapman:   'A velha casa da fazenda Chapman queimou durante a noite. Os vizinhos viram o clarão, mas ninguém chegou a tempo.'
 // aylesbury: 'O celeiro abandonado da estrada de Aylesbury foi consumido pelo fogo. A vigília dos bombeiros durou até o amanhecer.'
-// armazem:   'O armazém desativado à beira do Miskatonic pegou fogo na madrugada. As chamas se refletiam no rio.'
+// armazem:   'O armazém desativado ao lado do campus da Miskatonic pegou fogo na madrugada. As chamas foram vistas de longe, iluminando o campus.'
 // Em todos: 'Encontraram também sinais de uma cova aberta no cemitério.'
 
 // Segundo parágrafo do Texto 4, igual para as três reações ao Dr. Halsey.
@@ -57,15 +60,16 @@ export const scenes = {
       'Depois que West, em vários experimentos com diferentes soros de animação, maltratou e feriu um número imenso de porquinhos-da-índia, coelhos, gatos, cães e macacos, o Doutor Halsey interditou suas pesquisas.',
     next: 'halsey',
   },
+  // Aqui nasce a Confiança de Halsey (começa em 50). A barra mexe devagar antes da transição para a narração.
   halsey: {
     bg: 'sala_miskatonic',
     speaker: 'Dr. Halsey',
     text: '"Seus experimentos estão suspensos, West. Sem discussão."',
     paranoid: '(Halsey fala com West, mas é a você que ele encara. Ele sabe de algo.)',
     choices: [
-      { text: 'Defender West.', next: 'narra4a' },
-      { text: 'Concordar com o Dr. Halsey.', next: 'narra4b' },
-      { text: 'Ficar calado.', next: 'narra4c' },
+      { text: 'Defender West.', effects: { trust: -15 }, next: 'narra4a' },
+      { text: 'Concordar com o Dr. Halsey.', effects: { trust: 15 }, next: 'narra4b' },
+      { text: 'Ficar calado.', effects: { trust: 0 }, next: 'narra4c' },
     ],
   },
   // Insert de narração (Texto 4): o 1º parágrafo varia com a reação; o 2º (PROIBICAO) é igual.
@@ -104,7 +108,7 @@ export const scenes = {
     choices: [
       { text: 'Fazenda Chapman', set: { lab: 'a fazenda Chapman', labKey: 'chapman' }, next: 'narra6' },
       { text: 'Celeiro abandonado na estrada de Aylesbury', set: { lab: 'o celeiro da estrada de Aylesbury', labKey: 'aylesbury' }, next: 'narra6' },
-      { text: 'Armazém desativado à beira do Miskatonic', set: { lab: 'o armazém à beira do Miskatonic', labKey: 'armazem' }, next: 'narra6' },
+      { text: 'Armazém desativado ao lado do campus', set: { lab: 'o armazém ao lado do campus', labKey: 'armazem' }, next: 'narra6' },
     ],
   },
   // Insert de narração (Texto 6): entra entre a escolha do laboratório e o obituário.
@@ -115,16 +119,18 @@ export const scenes = {
       'Agíamos como carniceiros, sempre procurando os cadáveres mais frescos que pudéssemos encontrar.',
     next: 'obit',
   },
+  // Karma (escala -3 a +3 por escolha): quanto mais dano a terceiros, mais pesa. O cemitério é o caminho mais fácil.
   obit: {
     bg: 'jornal_obituario',
     text: 'No obituário, West procura um corpo fresco. Quem vocês escolhem?',
     choices: [
-      { text: 'Um jovem sem família.', effects: { karma: -1 }, next: 'narra8' },
+      { text: 'Um jovem sem família.', effects: { karma: -2 }, next: 'narra8' },
       { text: 'Um idoso com velório movimentado.', effects: { karma: -1 }, next: 'narra8' },
-      { text: 'O cemitério de indigentes.', effects: { karma: -1 }, next: 'narra8' },
+      { text: 'O cemitério de indigentes.', effects: { karma: -1 }, lean: ['nat'], next: 'narra8' },
     ],
   },
-  // Insert de narração (Texto 8): entra entre o obituário e a escavação.
+  // Insert de narração (Texto 8): entra entre o obituário e a escavação. Fica em silêncio de propósito
+  // (o som das pás entra só na cena seguinte, para dar impacto).
   narra8: {
     narration:
       'Realizamos uma tarefa repulsiva naquela madrugada.\n' +
@@ -149,7 +155,7 @@ export const scenes = {
   narra7: {
     narration:
       'O soro sempre variava, com o intuito de atingir os resultados esperados da reanimação.\n' +
-      'A base consistia em um composto de adrenalina, microdoses de estriquinina, fósforo branco, e um composto de éter com tecidos biológicos.\n' +
+      'A base consistia em um composto de adrenalina, microdoses de estricnina, fósforo branco, e um composto de éter com tecidos biológicos.\n' +
       'E a isso, costumávamos adicionar um estabilizador químico à base de formaldeído.\n' +
       'Vez ou outra, exausto de tanto pensar e experimentar com diferentes concentrações, West me pedia para definir as concentrações do soro.\n' +
       'Lembro de uma vez, logo depois de montarmos nosso laboratório clandestino, em que ele me perguntou qual seria a concentração de fósforo branco para o teste com o espécime que tínhamos.',
@@ -180,16 +186,25 @@ export const scenes = {
       alta:  { difficulty: 'extreme', loss: { success: 4, failure: '2d6' } },
     }[s.dose] || { difficulty: 'normal', loss: { success: 2, failure: '1d6' } }),
     choices: [
-      { text: 'Fugir.', effects: { sanity: 5 }, next: 'narra9' },
-      { text: 'Ir olhar.', dark: true, next: 'morte' },
+      { text: 'Fugir.', effects: { sanity: 5 }, lean: ['jax'], next: 'narra9' },
+      { text: 'Ir olhar.', dark: true, lean: ['nat'], next: 'morte' },
     ],
   },
   // Insert de narração (Texto 9): só para quem foge; entra antes da cena do incêndio.
+  // Função de state: o lugar da cova muda conforme o laboratório escolhido.
   narra9: {
-    narration:
-      'As esperanças já estavam se esgotando, pela falta de sinais do nosso prêmio pavoroso, que jazia na mesa de dissecação improvisada no laboratório.\n' +
-      'Já havíamos aberto a cova no porão, e iríamos descartar o nosso fracasso ao amanhecer.\n' +
-      'Como animais desabalados, West e eu saltamos a janela mais próxima, revirando tubos, lâmpadas e pipetas, mergulhando loucamente no abismo estrelado daquela noite.',
+    narration: (s) => {
+      const cova = {
+        chapman: 'no porão',
+        aylesbury: 'sob o assoalho do celeiro',
+        armazem: 'no subsolo do armazém',
+      }[s.labKey] || 'no laboratório';
+      return (
+        'As esperanças já estavam se esgotando, pela falta de sinais do nosso prêmio pavoroso, que jazia na mesa de dissecação improvisada no laboratório.\n' +
+        'Já havíamos aberto a cova ' + cova + ', e iríamos descartar o nosso fracasso ao amanhecer.\n' +
+        'Como animais desabalados, West e eu saltamos a janela mais próxima, revirando tubos, lâmpadas e pipetas, mergulhando loucamente no abismo estrelado daquela noite.'
+      );
+    },
     next: 'fugir',
   },
   fugir: {
