@@ -67,7 +67,7 @@ export const scenes = {
     text: '"Seus experimentos estão suspensos, West. Sem discussão."',
     paranoid: '(Halsey fala com West, mas é a você que ele encara. Ele sabe de algo.)',
     choices: [
-      { text: 'Defender West.', effects: { trust: -15 }, next: 'narra4a' },
+      { text: 'Defender West.', effects: { trust: -15 }, lean: ['keith'], next: 'narra4a' },
       { text: 'Concordar com o Dr. Halsey.', effects: { trust: 15 }, next: 'narra4b' },
       { text: 'Ficar calado.', effects: { trust: 0 }, next: 'narra4c' },
     ],
@@ -158,7 +158,7 @@ export const scenes = {
       'A base consistia em um composto de adrenalina, microdoses de estricnina, fósforo branco, e um composto de éter com tecidos biológicos.\n' +
       'E a isso, costumávamos adicionar um estabilizador químico à base de formaldeído.\n' +
       'Vez ou outra, exausto de tanto pensar e experimentar com diferentes concentrações, West me pedia para definir as concentrações do soro.\n' +
-      'Lembro de uma vez, logo depois de montarmos nosso laboratório clandestino, em que ele me perguntou qual seria a concentração de fósforo branco para o teste com o espécime que tínhamos.',
+      'E foi assim depois do primeiro soro com aquele cadáver.',
     next: 'soro',
   },
   // A concentração agora define a DIFICULDADE do teste na cena seguinte (despertar).
