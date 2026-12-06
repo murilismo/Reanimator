@@ -8,6 +8,7 @@ import { TABLE } from './madness.js';
 import { scenes } from '../../story/cap01.js';
 
 let busy = false; // evita toques duplos durante a transição
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function start(fade = false) {
   audio.showStartScreen();
@@ -31,6 +32,7 @@ function somDosEfeitos(e) {
   if (!e) return;
   if (e.sanity < 0) audio.sfx('sanidade');
   if (e.karma < 0) audio.sfx('karma');
+  if (e.karma) ui.karmaPulse(e.karma); // calafrio visual (batimento na vinheta)
 }
 
 function go(id, pending, cured) {
@@ -54,13 +56,16 @@ async function show(id, pending, cured) {
   ui.setSanity(state.sanity);
   ui.setAvatar(state.char);
   ui.setBackground(typeof s.bg === 'function' ? s.bg(state) : s.bg);
+  ui.showTrust(false); // a barra de Confiança só aparece (via render) com Halsey em cena
+  ui.setTrust(state.trust);
   fx.update(state);
   fx.dissociate(state);
   curedNotice(cured || c2);
 
-  if (s.narration) { // narração sobre preto; avança no toque
+  if (s.narration) { // narração sobre preto; avança no toque. Aceita texto ou função (state) => texto
     busy = false;
-    await scr.narrate(s.narration, s.hold || 0);
+    const n = typeof s.narration === 'function' ? s.narration(state) : s.narration;
+    await scr.narrate(n, s.hold || 0);
     go(s.next);
     return;
   }
@@ -89,9 +94,13 @@ async function show(id, pending, cured) {
 
   const choices = (s.choices || [{ text: s.label || 'Continuar', next: s.next }])
     .filter((c) => !c.if || c.if(state))
-    .map((c) => ({ ...c, glow: c.dark && state.madness.includes('fascinio') }));
+    .map((c) => ({
+      ...c,
+      glow: c.dark && state.madness.includes('fascinio'),
+      lean: !!(c.lean && c.lean.includes(state.char)), // lean: ['nat', 'jax']; nenhuma opção é bloqueada
+    }));
   busy = false;
-  ui.render({ speaker: s.speaker, text }, choices, (c, btn) => {
+  ui.render({ speaker: s.speaker, text }, choices, async (c, btn) => {
     if (busy) return;
     if (state.madness.includes('tremor') && !btn.dataset.slipped && Math.random() < 0.2) {
       btn.dataset.slipped = '1'; // a mão falha uma vez: o botão escorrega
@@ -102,6 +111,11 @@ async function show(id, pending, cured) {
     audio.sfx('click');
     if (c.set) Object.assign(state, c.set);
     const cu = apply(c.effects);
+    if (c.effects && c.effects.trust) { // deixa o jogador ver a barra de Confiança mudar antes da transição
+      busy = true;
+      ui.setTrust(state.trust, true);
+      await sleep(ui.TRUST_MS + 300);
+    }
     if (c.next === '@restart') start(true);
     else go(c.next, c.effects, cu);
   });
