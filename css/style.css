@@ -22,6 +22,16 @@ body { font-family: Georgia, "Times New Roman", serif; -webkit-tap-highlight-col
 #sanity-num { min-width: 2.2em; text-align: right; }
 #stage { flex: 1; background-size: cover; background-position: center; image-rendering: pixelated; }
 
+/* Telas em pé (celular em retrato): mostra a imagem inteira em vez de cortar as laterais.
+   Em paisagem/desktop continua cover, sem mudança. */
+@media (max-aspect-ratio: 1/1) {
+  #stage {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-color: var(--ink);
+  }
+}
+
 /* Confiança de Halsey: barra amarela fina sobre o topo do palco, sem número */
 #trust {
   position: absolute; top: 4px; left: 14px; right: 14px; z-index: 2;
