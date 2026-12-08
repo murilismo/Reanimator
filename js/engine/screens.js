@@ -28,12 +28,10 @@ st.textContent = `
 .card:active,.card:focus-visible{border-color:#d9cfb8;outline:2px solid #8a2a22}
 /* Menu principal: capa do jogo no fundo (arte em pé, inteira), botão Jogar e bandeiras de idioma.
    O título já está desenhado na capa, por isso não há título em texto.
-   Em pé, a arte preenche a largura e os botões ficam nas faixas escuras acima/abaixo dela.
-   Deitado, a arte encosta na direita e os botões ficam na faixa escura da esquerda. */
+   A arte fica sempre centralizada (em pé ou deitado) e os botões ficam nas faixas escuras acima/abaixo dela. */
 .scr.menu{padding:0;cursor:default}
 .menu-bg{position:absolute;inset:0;background:url(assets/img/capa_menu.jpg) center/contain no-repeat #14110f;image-rendering:pixelated}
 .menu .scr-in{position:relative;z-index:1;margin:0 auto;width:100%;max-width:640px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 24px 40px}
-@media (min-aspect-ratio: 1/1){.menu-bg{background-position:right center}.menu .scr-in{align-items:flex-start;margin:0;max-width:420px}}
 .menu-flags{display:flex;gap:10px}
 .flag-btn{font-size:26px;line-height:1;background:rgba(31,26,22,.75);border:1px solid #8f866f;border-radius:8px;padding:8px 12px;cursor:pointer}
 .flag-btn.on{border-color:#d9cfb8;box-shadow:0 0 12px rgba(217,207,184,.55)}
