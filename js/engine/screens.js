@@ -26,15 +26,17 @@ st.textContent = `
 .card i{display:block;color:#8f866f;margin:2px 0 6px;font-size:14px}
 .card span{font-size:15px;line-height:1.45}
 .card:active,.card:focus-visible{border-color:#d9cfb8;outline:2px solid #8a2a22}
-/* Menu principal: arte do jogo no fundo, título, botão Jogar e bandeiras de idioma no topo. */
+/* Menu principal: capa do jogo no fundo (arte em pé, inteira), botão Jogar e bandeiras de idioma.
+   O título já está desenhado na capa, por isso não há título em texto.
+   Em pé, a arte preenche a largura e os botões ficam nas faixas escuras acima/abaixo dela.
+   Deitado, a arte encosta na direita e os botões ficam na faixa escura da esquerda. */
 .scr.menu{padding:0;cursor:default}
-.menu-bg{position:absolute;inset:0;background:url(assets/img/bg_cemiterio_noite.png) center/cover no-repeat #14110f;image-rendering:pixelated}
-.menu-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(20,17,15,.2),rgba(20,17,15,.8))}
+.menu-bg{position:absolute;inset:0;background:url(assets/img/capa_menu.jpg) center/contain no-repeat #14110f;image-rendering:pixelated}
 .menu .scr-in{position:relative;z-index:1;margin:0 auto;width:100%;max-width:640px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 24px 40px}
+@media (min-aspect-ratio: 1/1){.menu-bg{background-position:right center}.menu .scr-in{align-items:flex-start;margin:0;max-width:420px}}
 .menu-flags{display:flex;gap:10px}
 .flag-btn{font-size:26px;line-height:1;background:rgba(31,26,22,.75);border:1px solid #8f866f;border-radius:8px;padding:8px 12px;cursor:pointer}
 .flag-btn.on{border-color:#d9cfb8;box-shadow:0 0 12px rgba(217,207,184,.55)}
-.menu-title{font-family:Georgia,"Times New Roman",serif;font-style:normal;font-size:clamp(34px,9vw,56px);letter-spacing:.18em;color:#d9cfb8;text-shadow:0 2px 18px rgba(0,0,0,.85);margin:0}
 .menu-play{font:inherit;font-style:normal;font-size:22px;letter-spacing:2px;color:#d9cfb8;background:#1f1a16;border:1px solid #8f866f;padding:14px 46px;min-height:56px;cursor:pointer}
 .menu-play:active,.menu-play:focus-visible{border-color:#d9cfb8;outline:2px solid #8a2a22}`;
 document.head.appendChild(st);
@@ -128,7 +130,8 @@ function typeText(box, text, onDone) {
   return h;
 }
 
-// Menu principal: arte do jogo no fundo, título, botão Jogar e bandeiras de idioma no topo.
+// Menu principal: capa do jogo no fundo, botão Jogar e bandeiras de idioma no topo.
+// Sem título em texto: o título já está desenhado na capa.
 // Resolve quando o jogador toca em Jogar. O primeiro toque no menu libera o áudio.
 // O rótulo de Jogar muda na hora quando o idioma troca (Jogar / Play / Jugar).
 export function menu() {
@@ -139,9 +142,6 @@ export function menu() {
     layer.insertBefore(bg, box);
     const flags = document.createElement('div');
     flags.className = 'menu-flags';
-    const title = document.createElement('h1');
-    title.className = 'menu-title';
-    title.textContent = 'REANIMATOR';
     const play = document.createElement('button');
     play.className = 'menu-play';
     const refresh = () => {
@@ -160,7 +160,7 @@ export function menu() {
     refresh();
     layer.addEventListener('pointerdown', () => unlockAudio(), { once: true });
     play.addEventListener('click', () => { sfx('click'); resolve(); }, { once: true });
-    box.append(flags, title, play);
+    box.append(flags, play);
   });
 }
 
