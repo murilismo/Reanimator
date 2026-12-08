@@ -35,11 +35,11 @@ async function help() {
   try { localStorage.setItem('rea_help', '1'); } catch {}
 }
 
-// t: { difficulty: 'normal'|'hard'|'extreme', loss: { success, failure } } (número ou '1d6')
+// spec: { difficulty: 'normal'|'hard'|'extreme', loss: { success, failure } } (número ou '1d6')
 // Retorna { success, loss, madness } sem alterar o state.
-export async function run(t) {
+export async function run(spec) {
   await help();
-  const diff = t.difficulty || 'normal';
+  const diff = spec.difficulty || 'normal';
   const limit = Math.max(1, Math.floor(state.sanity * FACTOR[diff]));
   const tens = die(10) - 1, units = die(10) - 1;
   const roll = tens + units === 0 ? 100 : tens * 10 + units;
@@ -57,7 +57,7 @@ export async function run(t) {
   await sleep(700); f2 = true; d2.textContent = units; clearInterval(iv);
   await sleep(300);
   const success = roll <= limit;
-  const lost = loss(success ? t.loss.success : t.loss.failure);
+  const lost = loss(success ? spec.loss.success : spec.loss.failure);
   const madness = !success && lost >= 5 ? draw(state.madness) : null;
   let html = '<b>' + roll + '</b> — ' + (success ? t('resist') : t('giveWay')) + '<br>' + t('sanity') + ' −' + lost;
   if (madness) html += '<br><span class="bad">' + loc(TABLE[madness].name) + '</span><br><i>' + loc(TABLE[madness].desc) + '</i>';
