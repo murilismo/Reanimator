@@ -1,6 +1,14 @@
 // Efeitos visuais da Loucura. Carrega css/loucura.css sozinho.
+import { t } from './i18n.js';
+
 const $ = (id) => document.getElementById(id);
 const has = (st, k) => st.madness.includes(k);
+
+// Reaplica o idioma ativo ao botão de reduzir efeitos (o idioma pode mudar no menu).
+export function applyLang() {
+  const b = document.getElementById('calm-btn');
+  if (b) { b.title = t('calmTitle'); b.setAttribute('aria-label', t('calmTitle')); }
+}
 
 export function calm() { try { return localStorage.getItem('rea_calm') === '1'; } catch { return false; } }
 
@@ -10,8 +18,8 @@ function init() {
   document.head.appendChild(l);
   document.body.classList.toggle('calm', calm());
   const b = document.createElement('button');
-  b.id = 'calm-btn'; b.textContent = '◐'; b.title = 'Reduzir efeitos';
-  b.setAttribute('aria-label', 'Reduzir efeitos visuais');
+  b.id = 'calm-btn'; b.textContent = '◐'; b.title = t('calmTitle');
+  b.setAttribute('aria-label', t('calmTitle'));
   b.onclick = () => {
     const on = !document.body.classList.contains('calm');
     document.body.classList.toggle('calm', on);

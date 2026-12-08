@@ -2,6 +2,7 @@ import { state, reset, apply } from './state.js';
 import * as ui from './ui.js';
 import * as audio from './audio.js';
 import * as fx from './effects.js';
+import { loc, t } from './i18n.js';
 import { run as runTest } from './test.js';
 import * as scr from './screens.js';
 import { TABLE } from './madness.js';
@@ -10,11 +11,13 @@ import { scenes } from '../../story/cap01.js';
 let busy = false; // evita toques duplos durante a transição
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export function start(fade = false) {
-  audio.showStartScreen();
+export async function start(fade = false) {
   if (!fade) {
+    // Primeira abertura: menu principal (arte, Jogar, bandeiras de idioma).
     reset(); fx.update(state);
     audio.ambience(null);
+    await scr.menu();
+    ui.applyLang(); fx.applyLang();
     show('start', null);
     return;
   }
@@ -41,7 +44,7 @@ function go(id, pending, cured) {
   ui.transition(() => show(id, pending, cured));
 }
 
-function curedNotice(k) { if (k) fx.notice('A condição «' + TABLE[k].name + '» se dissipa.'); }
+function curedNotice(k) { if (k) fx.notice(t('cured', { name: loc(TABLE[k].name) })); }
 
 async function show(id, pending, cured) {
   const s = scenes[id];
@@ -64,22 +67,22 @@ async function show(id, pending, cured) {
 
   if (s.narration) { // narração sobre preto; avança no toque. Aceita texto ou função (state) => texto
     busy = false;
-    const n = typeof s.narration === 'function' ? s.narration(state) : s.narration;
+    const n = loc(s.narration, state);
     await scr.narrate(n, s.hold || 0);
     go(s.next);
     return;
   }
   if (s.select) { // seleção de personagem; s.text é o cabeçalho
     busy = false;
-    state.char = await scr.pick(s.select, s.text);
+    state.char = await scr.pick(s.select, loc(s.text, state));
     audio.sfx('click');
     go(s.next);
     return;
   }
 
-  let text = typeof s.text === 'function' ? s.text(state) : s.text;
-  if (s.morbid && state.madness.includes('fixacao')) text += '\n\n' + s.morbid;
-  if (s.paranoid && state.madness.includes('paranoia')) text += '\n\n' + s.paranoid;
+  let text = loc(s.text, state);
+  if (s.morbid && state.madness.includes('fixacao')) text += '\n\n' + loc(s.morbid, state);
+  if (s.paranoid && state.madness.includes('paranoia')) text += '\n\n' + loc(s.paranoid, state);
 
   const test = typeof s.test === 'function' ? s.test(state) : s.test;
   if (test) { // teste de Sanidade: texto aparece, escolhas só depois da rolagem
@@ -92,10 +95,11 @@ async function show(id, pending, cured) {
     fx.update(state);
   }
 
-  const choices = (s.choices || [{ text: s.label || 'Continuar', next: s.next }])
+  const choices = (s.choices || [{ text: loc(s.label, state) || t('continue'), next: s.next }])
     .filter((c) => !c.if || c.if(state))
     .map((c) => ({
       ...c,
+      text: loc(c.text, state),
       glow: c.dark && state.madness.includes('fascinio'),
       lean: !!(c.lean && c.lean.includes(state.char)), // lean: ['nat', 'jax']; nenhuma opção é bloqueada
     }));

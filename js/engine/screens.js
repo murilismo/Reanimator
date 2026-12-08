@@ -1,4 +1,7 @@
-// Telas especiais: narração sobre preto e seleção de personagem. Injeta o próprio CSS.
+// Telas especiais: menu principal, narração sobre preto e seleção de personagem. Injeta o próprio CSS.
+import { LANGS, getLang, setLang, loc, t } from './i18n.js';
+import { unlockAudio, sfx } from './audio.js';
+
 const CHAR_MS = 32;    // ms por caractere (velocidade da "máquina de escrever")
 const LINE_PAUSE = 500; // pausa ao fim de cada linha
 const KEY_VOL = 0.5;    // volume da tecla (0 a 1)
@@ -22,7 +25,18 @@ st.textContent = `
 .card b{display:block;font-size:18px}
 .card i{display:block;color:#8f866f;margin:2px 0 6px;font-size:14px}
 .card span{font-size:15px;line-height:1.45}
-.card:active,.card:focus-visible{border-color:#d9cfb8;outline:2px solid #8a2a22}`;
+.card:active,.card:focus-visible{border-color:#d9cfb8;outline:2px solid #8a2a22}
+/* Menu principal: arte do jogo no fundo, título, botão Jogar e bandeiras de idioma no topo. */
+.scr.menu{padding:0;cursor:default}
+.menu-bg{position:absolute;inset:0;background:url(assets/img/bg_cemiterio_noite.png) center/cover no-repeat #14110f;image-rendering:pixelated}
+.menu-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(20,17,15,.2),rgba(20,17,15,.8))}
+.menu .scr-in{position:relative;z-index:1;margin:0 auto;width:100%;max-width:640px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 24px 40px}
+.menu-flags{display:flex;gap:10px}
+.flag-btn{font-size:26px;line-height:1;background:rgba(31,26,22,.75);border:1px solid #8f866f;border-radius:8px;padding:8px 12px;cursor:pointer}
+.flag-btn.on{border-color:#d9cfb8;box-shadow:0 0 12px rgba(217,207,184,.55)}
+.menu-title{font-family:Georgia,"Times New Roman",serif;font-style:normal;font-size:clamp(34px,9vw,56px);letter-spacing:.18em;color:#d9cfb8;text-shadow:0 2px 18px rgba(0,0,0,.85);margin:0}
+.menu-play{font:inherit;font-style:normal;font-size:22px;letter-spacing:2px;color:#d9cfb8;background:#1f1a16;border:1px solid #8f866f;padding:14px 46px;min-height:56px;cursor:pointer}
+.menu-play:active,.menu-play:focus-visible{border-color:#d9cfb8;outline:2px solid #8a2a22}`;
 document.head.appendChild(st);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,7 +69,7 @@ async function keys(h) {
   }
 }
 
-// Só começa a digitar depois do primeiro toque do jogador (o da tela "Toque para começar").
+// Só começa a digitar depois do primeiro toque do jogador (o do menu principal).
 const gesture = new Promise((res) => {
   const f = () => { document.removeEventListener('pointerdown', f, true); setTimeout(res, 500); };
   document.addEventListener('pointerdown', f, true);
@@ -114,12 +128,48 @@ function typeText(box, text, onDone) {
   return h;
 }
 
+// Menu principal: arte do jogo no fundo, título, botão Jogar e bandeiras de idioma no topo.
+// Resolve quando o jogador toca em Jogar. O primeiro toque no menu libera o áudio.
+// O rótulo de Jogar muda na hora quando o idioma troca (Jogar / Play / Jugar).
+export function menu() {
+  return new Promise((resolve) => {
+    const box = mk('menu');
+    const bg = document.createElement('div');
+    bg.className = 'menu-bg';
+    layer.insertBefore(bg, box);
+    const flags = document.createElement('div');
+    flags.className = 'menu-flags';
+    const title = document.createElement('h1');
+    title.className = 'menu-title';
+    title.textContent = 'REANIMATOR';
+    const play = document.createElement('button');
+    play.className = 'menu-play';
+    const refresh = () => {
+      play.textContent = t('play');
+      flags.querySelectorAll('.flag-btn').forEach((b) => b.classList.toggle('on', b.dataset.lang === getLang()));
+    };
+    for (const l of LANGS) {
+      const b = document.createElement('button');
+      b.className = 'flag-btn';
+      b.dataset.lang = l.code;
+      b.textContent = l.flag;
+      b.setAttribute('aria-label', l.name);
+      b.addEventListener('click', () => { setLang(l.code); refresh(); });
+      flags.appendChild(b);
+    }
+    refresh();
+    layer.addEventListener('pointerdown', () => unlockAudio(), { once: true });
+    play.addEventListener('click', () => { sfx('click'); resolve(); }, { once: true });
+    box.append(flags, title, play);
+  });
+}
+
 // Narração: o 1º toque completa o texto, o 2º avança. hold (ms) bloqueia toques no início.
 export function narrate(text, hold = 0) {
   return new Promise(async (resolve) => {
     const box = mk();
     const hint = document.createElement('div');
-    hint.className = 'scr-hint'; hint.textContent = 'toque para continuar';
+    hint.className = 'scr-hint'; hint.textContent = t('tapContinue');
     const lyr = layer;
     await gesture;
     if (layer !== lyr) return;
@@ -146,7 +196,7 @@ export function pick(list, header) {
       img.onerror = () => { img.style.visibility = 'hidden'; };
       const d = document.createElement('div');
       for (const [tag, txt] of [['b', it.name], ['i', it.traits], ['span', it.desc]]) {
-        const e = document.createElement(tag); e.textContent = txt; d.appendChild(e);
+        const e = document.createElement(tag); e.textContent = loc(txt); d.appendChild(e);
       }
       b.append(img, d);
       b.addEventListener('click', () => resolve(it.key), { once: true });

@@ -40,7 +40,6 @@ let duckTimer = null;
 let amb = null;
 let ambName = null;
 let ambWanted = null;
-let overlay = null;
 let gen = 0;            // muda a cada corte de efeitos; cancela repetições pendentes
 const active = new Set(); // efeitos de cena tocando agora
 
@@ -147,19 +146,10 @@ function unlock() {
   play(music);
   fadeMusic(VOL.trilha, 2500);
   applyAmbience();
-  if (overlay) { overlay.remove(); overlay = null; }
 }
 
-export function showStartScreen() {
-  if (unlocked || overlay) return;
-  overlay = document.createElement('div');
-  overlay.textContent = 'Toque para começar';
-  overlay.style.cssText =
-    'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;' +
-    'background:#14110f;color:#d9cfb8;font:20px Georgia,serif;letter-spacing:1px;cursor:pointer;';
-  overlay.addEventListener('click', unlock, { once: true });
-  document.body.appendChild(overlay);
-}
+// Libera o áudio no primeiro toque do jogador (o menu principal chama isso).
+export function unlockAudio() { if (!unlocked) unlock(); }
 
 // Pausa tudo quando o app vai para segundo plano.
 document.addEventListener('visibilitychange', () => {
