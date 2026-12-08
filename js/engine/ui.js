@@ -1,4 +1,9 @@
+import { t } from './i18n.js';
+
 const $ = (id) => document.getElementById(id);
+
+// Aplica o idioma ativo aos textos fixos da interface (ex.: "Sanidade").
+export function applyLang() { $('sanity-label').textContent = t('sanity'); }
 
 export function setSanity(v) {
   $('sanity-fill').style.width = v + '%';
@@ -59,7 +64,7 @@ function ensureTrust() {
   trustEl = document.createElement('div');
   trustEl.id = 'trust';
   const label = document.createElement('span');
-  label.textContent = 'Confiança';
+  label.textContent = t('trust');
   const bar = document.createElement('div');
   bar.id = 'trust-bar';
   trustFill = document.createElement('div');

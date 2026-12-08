@@ -1,9 +1,10 @@
 import { state } from './state.js';
 import { TABLE, draw } from './madness.js';
 import { burst } from './effects.js';
+import { loc, t } from './i18n.js';
 
 const FACTOR = { normal: 1, hard: 0.5, extreme: 0.25 };
-const LABEL = { normal: 'normal', hard: 'difícil', extreme: 'muito difícil' };
+const LABEL = () => ({ normal: t('diffNormal'), hard: t('diffHard'), extreme: t('diffExtreme') });
 const die = (n) => Math.floor(Math.random() * n) + 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const click = (b) => new Promise((r) => b.addEventListener('click', r, { once: true }));
@@ -24,11 +25,11 @@ function box(html) {
 
 async function help() {
   try { if (localStorage.getItem('rea_help')) return; } catch {}
-  const o = box('<h2>Teste de Sanidade</h2>' +
-    '<p>Alguns momentos abalam a mente. Dois dados de dez formam um número de 1 a 100.</p>' +
-    '<p>Se o resultado for menor ou igual ao limite (sua Sanidade, ou uma fração dela nos testes difíceis), você resiste e perde pouco. Se for maior, perde mais.</p>' +
-    '<p>Uma falha com perda de 5 ou mais pode deixar uma <b>condição de loucura</b>. Recuperar Sanidade aos poucos cura essas condições.</p>' +
-    '<button class="ov-btn">Entendi</button>');
+  const o = box('<h2>' + t('sanityTest') + '</h2>' +
+    '<p>' + t('helpP1') + '</p>' +
+    '<p>' + t('helpP2') + '</p>' +
+    '<p>' + t('helpP3') + '</p>' +
+    '<button class="ov-btn">' + t('understood') + '</button>');
   await click(o.querySelector('button'));
   o.remove();
   try { localStorage.setItem('rea_help', '1'); } catch {}
@@ -42,10 +43,10 @@ export async function run(t) {
   const limit = Math.max(1, Math.floor(state.sanity * FACTOR[diff]));
   const tens = die(10) - 1, units = die(10) - 1;
   const roll = tens + units === 0 ? 100 : tens * 10 + units;
-  const o = box('<h2>Teste de Sanidade</h2>' +
-    '<p class="dim">Dificuldade ' + LABEL[diff] + ' · sucesso se ≤ <b>' + limit + '</b></p>' +
+  const o = box('<h2>' + t('sanityTest') + '</h2>' +
+    '<p class="dim">' + t('difficulty') + ' ' + LABEL()[diff] + ' · ' + t('successIf') + ' <b>' + limit + '</b></p>' +
     '<div class="dice"><span id="d1">00</span><span id="d2">0</span></div>' +
-    '<p id="res">&nbsp;</p><button class="ov-btn" hidden>Continuar</button>');
+    '<p id="res">&nbsp;</p><button class="ov-btn" hidden>' + t('continue') + '</button>');
   const d1 = o.querySelector('#d1'), d2 = o.querySelector('#d2'), res = o.querySelector('#res');
   let f1 = false, f2 = false;
   const iv = setInterval(() => {
@@ -58,8 +59,8 @@ export async function run(t) {
   const success = roll <= limit;
   const lost = loss(success ? t.loss.success : t.loss.failure);
   const madness = !success && lost >= 5 ? draw(state.madness) : null;
-  let html = '<b>' + roll + '</b> — ' + (success ? 'você resiste.' : 'sua mente cede.') + '<br>Sanidade −' + lost;
-  if (madness) html += '<br><span class="bad">' + TABLE[madness].name + '</span><br><i>' + TABLE[madness].desc + '</i>';
+  let html = '<b>' + roll + '</b> — ' + (success ? t('resist') : t('giveWay')) + '<br>' + t('sanity') + ' −' + lost;
+  if (madness) html += '<br><span class="bad">' + loc(TABLE[madness].name) + '</span><br><i>' + loc(TABLE[madness].desc) + '</i>';
   res.innerHTML = html;
   if (!success) burst();
   const b = o.querySelector('button'); b.hidden = false;
